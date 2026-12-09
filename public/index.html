@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gửi mail tự động</title>
+<meta name="color-scheme" content="light dark">
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1b2430;--mute:#5d6b7c;--line:#d9dfe7;--acc:#0068ff;--ok:#12805c;--bad:#c62f3b}
+@media(prefers-color-scheme:dark){:root{--bg:#10151c;--card:#18202a;--ink:#e8edf3;--mute:#93a1b3;--line:#2b3644;--acc:#4d94ff;--ok:#3ec79a;--bad:#ff6b76}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:22px;margin:8px 0 16px}
+h2{font-size:17px;margin:0 0 12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input[type=text],input[type=time],textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:inherit}
+textarea{min-height:140px;resize:vertical}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.days{display:flex;flex-wrap:wrap;gap:6px}
+.days label{margin:0;font-weight:500;border:1px solid var(--line);border-radius:8px;padding:6px 11px;cursor:pointer;user-select:none}
+.days input{position:absolute;opacity:0}
+.days label:has(input:checked){background:var(--acc);border-color:var(--acc);color:#fff}
+.days label:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
+.hint{color:var(--mute);font-size:13px;margin-top:4px}
+code{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 4px;font-size:12.5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button{font:inherit;font-weight:600;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+button.d{color:var(--bad)}
+button:disabled{opacity:.5}
+.job{border-top:1px solid var(--line);padding:12px 0}
+.job:first-of-type{border-top:0}
+.job b{font-size:16px}
+.tag{font-size:12px;border-radius:99px;padding:1px 9px;border:1px solid var(--line);color:var(--mute);margin-left:6px}
+.tag.on{color:var(--ok);border-color:var(--ok)}
+.meta{color:var(--mute);font-size:13px;margin:2px 0 8px;word-break:break-word}
+.job .row{margin-top:6px}.job button{padding:6px 11px;font-size:13px}
+#preview{white-space:pre-wrap;background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:10px;margin-top:12px;display:none}
+#msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;display:none;max-width:90%}
+.log{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:7px 0;font-size:13.5px}
+.log:first-of-type{border-top:0}.ok{color:var(--ok)}.fail{color:var(--bad)}.partial{color:#b7791f}
+</style>
+</head>
+<body>
+<main>
+<h1>Gửi mail tự động</h1>
+
+<section>
+  <h2 id="formTitle">Tạo lịch gửi mới</h2>
+  <form id="f" onsubmit="return false">
+    <label for="name">Tên lịch gửi</label>
+    <input type="text" id="name" placeholder="Ví dụ: Nhắc báo cáo hằng ngày">
+    <label for="recipients">Email nhận</label>
+    <input type="text" id="recipients" placeholder="a@gmail.com, b@gmail.com">
+    <div class="hint">Ngăn cách bằng dấu phẩy. Mỗi người nhận một mail riêng.</div>
+    <label>Gửi vào các thứ</label>
+    <div class="days" id="days"></div>
+    <label for="time">Giờ gửi</label>
+    <input type="time" id="time" value="08:00">
+    <label for="subject">Tiêu đề</label>
+    <input type="text" id="subject" placeholder="Báo cáo ngày {{date}}">
+    <label for="content">Nội dung</label>
+    <textarea id="content" placeholder="Xin chào, đây là báo cáo ngày {{date}} ({{weekday}})."></textarea>
+    <div class="hint">Tự cập nhật theo ngày gửi: <code>{{date}}</code> <code>{{day}}</code> <code>{{month}}</code> <code>{{year}}</code> <code>{{weekday}}</code> <code>{{time}}</code> <code>{{datetime}}</code>. Cộng trừ ngày: <code>{{date+1}}</code> (mai), <code>{{date-1}}</code> (qua).</div>
+    <label style="font-weight:500"><input type="checkbox" id="active" checked> Đang bật</label>
+    <div id="preview"></div>
+    <div class="row">
+      <button class="p" id="save">Lưu lịch gửi</button>
+      <button id="prev">Xem trước hôm nay</button>
+      <button id="cancel" style="display:none">Hủy sửa</button>
+    </div>
+  </form>
+</section>
+
+<section><h2>Lịch gửi</h2><div id="jobs"><p class="hint">Chưa có lịch gửi nào. Tạo lịch đầu tiên ở trên.</p></div></section>
+<section><h2>Lịch sử gửi gần đây</h2><div id="logs"><p class="hint">Chưa có lần gửi nào.</p></div></section>
+</main>
+<div id="msg" role="status"></div>
+
+<script>
+const D=['CN','T2','T3','T4','T5','T6','T7'];
+const $=id=>document.getElementById(id);
+let editing=null,jobs=[];
+$('days').innerHTML=[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" value="${d}">${D[d]}</label>`).join('');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(m._t);m._t=setTimeout(()=>m.style.display='none',3500)}
+async function api(url,method='GET',body){
+  const r=await fetch(url,{method,headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined});
+  const j=await r.json();if(!r.ok)throw new Error(j.error||'Lỗi');return j}
+const data=()=>({name:$('name').value,recipients:$('recipients').value,days:[...document.querySelectorAll('#days input:checked')].map(i=>+i.value),time:$('time').value,subject:$('subject').value,content:$('content').value,active:$('active').checked});
+function reset(){editing=null;$('f').reset();$('time').value='08:00';$('active').checked=true;$('formTitle').textContent='Tạo lịch gửi mới';$('cancel').style.display='none';$('preview').style.display='none'}
+function edit(id){const j=jobs.find(x=>x._id===id);editing=id;
+  $('name').value=j.name;$('recipients').value=j.recipients.join(', ');$('time').value=j.time;$('subject').value=j.subject;$('content').value=j.content;$('active').checked=j.active;
+  document.querySelectorAll('#days input').forEach(i=>i.checked=j.days.includes(+i.value));
+  $('formTitle').textContent='Sửa lịch gửi';$('cancel').style.display='';scrollTo({top:0,behavior:'smooth'})}
+async function load(){
+  jobs=await api('/api/jobs');
+  $('jobs').innerHTML=jobs.length?jobs.map(j=>`<div class="job"><b>${esc(j.name)}</b><span class="tag ${j.active?'on':''}">${j.active?'Đang bật':'Tạm tắt'}</span>
+    <div class="meta">${[...j.days].sort((a,b)=>(a||7)-(b||7)).map(d=>D[d]).join(', ')} lúc ${j.time} · ${j.recipients.length} người nhận<br>${esc(j.recipients.join(', '))}</div>
+    <div class="row"><button onclick="edit('${j._id}')">Sửa</button><button onclick="run('${j._id}',this)">Gửi thử ngay</button><button onclick="toggle('${j._id}')">${j.active?'Tắt':'Bật'}</button><button class="d" onclick="del('${j._id}')">Xóa</button></div></div>`).join(''):'<p class="hint">Chưa có lịch gửi nào. Tạo lịch đầu tiên ở trên.</p>';
+  const logs=await api('/api/logs');
+  $('logs').innerHTML=logs.length?logs.map(l=>`<div class="log"><span>${esc(l.jobName)}${l.manual?' (gửi thử)':''}</span><span class="${l.status}">${l.sent}/${l.sent+l.failed} · ${new Date(l.createdAt).toLocaleString('vi-VN')}</span></div>`).join(''):'<p class="hint">Chưa có lần gửi nào.</p>'}
+$('save').onclick=async()=>{try{await api(editing?'/api/jobs/'+editing:'/api/jobs',editing?'PUT':'POST',data());toast('Đã lưu lịch gửi');reset();load()}catch(e){toast(e.message)}};
+$('prev').onclick=async()=>{try{const p=await api('/api/preview','POST',data());$('preview').style.display='block';$('preview').textContent=p.subject+'\n\n'+p.content}catch(e){toast(e.message)}};
+$('cancel').onclick=reset;
+async function run(id,b){b.disabled=true;try{const r=await api(`/api/jobs/${id}/run`,'POST');toast(r.status==='ok'?'Đã gửi thử xong':'Gửi lỗi: '+(r.error||''));load()}catch(e){toast(e.message)}b.disabled=false}
+async function toggle(id){const j=jobs.find(x=>x._id===id);await api('/api/jobs/'+id,'PUT',{...j,active:!j.active});load()}
+async function del(id){if(confirm('Xóa lịch gửi này?')){await api('/api/jobs/'+id,'DELETE');load()}}
+load();
+</script>
+</body>
+</html>

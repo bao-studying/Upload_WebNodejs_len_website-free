@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: auto-mail-zalo
+    runtime: node
+    plan: free
+    branch: main
+    autoDeploy: true
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: TZ_NAME
+        value: Asia/Ho_Chi_Minh
+      - key: CATCHUP_MINUTES
+        value: "120"
+      - key: MAX_RETRIES
+        value: "5"
+      - key: RETRY_DELAY_MINUTES
+        value: "2"
+      - key: ADMIN_USER
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_SENDER_EMAIL
+        sync: false
+      - key: BREVO_SENDER_NAME
+        value: Auto Mail
+      - key: ZALO_BOT_TOKEN
+        sync: false
+      - key: ZALO_CHAT_ID
+        sync: false
+      - key: ZALO_API_BASE
+        value: https://bot-api.zaloplatforms.com
