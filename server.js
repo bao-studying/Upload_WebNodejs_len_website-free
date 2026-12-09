@@ -5,6 +5,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const { Job, Log } = require('./lib/models');
 const { render } = require('./lib/template');
+const { zaloChats } = require('./lib/notify');
 const scheduler = require('./lib/scheduler');
 
 const app = express();
@@ -54,6 +55,7 @@ app.post('/api/preview', wrap((req) => {
   const tz = process.env.TZ_NAME || 'Asia/Ho_Chi_Minh';
   return { subject: render(req.body.subject, tz), content: render(req.body.content, tz) };
 }));
+app.get('/api/zalo/chats', wrap(() => zaloChats()));
 app.get('/api/logs', wrap(() => Log.find().sort({ createdAt: -1 }).limit(30)));
 
 (async () => {
