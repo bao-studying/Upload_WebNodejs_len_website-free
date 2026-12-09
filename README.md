@@ -4,7 +4,7 @@
 
 Gửi mail tự động theo lịch tuần qua **Brevo**, báo cáo kết quả qua **Zalo bot**. Nội dung tự cập nhật ngày giờ mỗi lần gửi.
 
-## Biến trong nội dung
+## Biến trong nội dung (bấm nút chọn sẵn dưới ô nội dung)
 `{{date}}` 22/12/2026 · `{{day}}` · `{{month}}` · `{{year}}` · `{{weekday}}` Thứ Ba · `{{time}}` · `{{datetime}}`
 Cộng/trừ ngày: `{{date+1}}` (ngày mai), `{{date-1}}` (hôm qua).
 
@@ -18,7 +18,7 @@ npm start              # http://localhost:3000
 ## Deploy Render
 1. Push repo lên GitHub (nhánh `main`).
 2. Render → New → Blueprint → chọn repo (đọc `render.yaml`), hoặc New Web Service.
-3. Điền env: `MONGODB_URI`, `ADMIN_PASSWORD`, `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `ZALO_BOT_TOKEN`, `ZALO_CHAT_ID`.
+3. Điền env: `MONGODB_URI`, `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `ZALO_BOT_TOKEN`, `ZALO_CHAT_ID`.
 4. Mỗi commit lên `main` Render tự deploy.
 
 ## Cơ chế gửi bù và thử lại
@@ -29,6 +29,7 @@ npm start              # http://localhost:3000
 - Nút "Gửi thử ngay" chỉ gửi 1 lần, không thử lại.
 
 ## Lưu ý
+- **Trang quản trị hiện chưa có đăng nhập**: ai biết link đều xem/sửa/gửi được. Cần thêm đăng nhập trước khi chia sẻ link.
 - Server ngủ thì mail trễ vài phút. Muốn đúng giờ hơn, dùng UptimeRobot ping `https://<app>.onrender.com/health` mỗi 5 phút.
 - `BREVO_SENDER_EMAIL` phải là sender đã xác minh trong Brevo.
 - Zalo: endpoint mặc định `https://bot-api.zaloplatforms.com/bot<TOKEN>/sendMessage` (body `chat_id`, `text`). Nếu Zalo đổi, chỉ cần sửa `ZALO_API_BASE` hoặc `lib/notify.js`.

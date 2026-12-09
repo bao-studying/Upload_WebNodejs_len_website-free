@@ -37,6 +37,9 @@ button:disabled{opacity:.5}
 .tag.on{color:var(--ok);border-color:var(--ok)}
 .meta{color:var(--mute);font-size:13px;margin:2px 0 8px;word-break:break-word}
 .job .row{margin-top:6px}.job button{padding:6px 11px;font-size:13px}
+#chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#chips button{font-weight:500;font-size:13.5px;padding:6px 11px;border-radius:99px}
+#chips button:active{background:var(--acc);color:#fff}
 #preview{white-space:pre-wrap;background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:10px;margin-top:12px;display:none}
 #msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;display:none;max-width:90%}
 .log{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:7px 0;font-size:13.5px}
@@ -63,13 +66,14 @@ button:disabled{opacity:.5}
     <input type="text" id="subject" placeholder="Báo cáo ngày {{date}}">
     <label for="content">Nội dung</label>
     <textarea id="content" placeholder="Xin chào, đây là báo cáo ngày {{date}} ({{weekday}})."></textarea>
-    <div class="hint">Tự cập nhật theo ngày gửi: <code>{{date}}</code> <code>{{day}}</code> <code>{{month}}</code> <code>{{year}}</code> <code>{{weekday}}</code> <code>{{time}}</code> <code>{{datetime}}</code>. Cộng trừ ngày: <code>{{date+1}}</code> (mai), <code>{{date-1}}</code> (qua).</div>
+    <div class="hint">Bấm để chèn vào chỗ đang gõ (tiêu đề hoặc nội dung). Khi gửi, tự đổi thành ngày giờ thật.</div>
+    <div class="chips" id="chips"></div>
     <label style="font-weight:500"><input type="checkbox" id="active" checked> Đang bật</label>
     <div id="preview"></div>
     <div class="row">
-      <button class="p" id="save">Lưu lịch gửi</button>
-      <button id="prev">Xem trước hôm nay</button>
-      <button id="cancel" style="display:none">Hủy sửa</button>
+      <button type="button" class="p" id="save">Lưu lịch gửi</button>
+      <button type="button" id="prev">Xem trước hôm nay</button>
+      <button type="button" id="cancel" style="display:none">Hủy sửa</button>
     </div>
   </form>
 </section>
@@ -108,6 +112,15 @@ $('cancel').onclick=reset;
 async function run(id,b){b.disabled=true;try{const r=await api(`/api/jobs/${id}/run`,'POST');toast(r.status==='ok'?'Đã gửi thử xong':'Gửi lỗi: '+(r.error||''));load()}catch(e){toast(e.message)}b.disabled=false}
 async function toggle(id){const j=jobs.find(x=>x._id===id);await api('/api/jobs/'+id,'PUT',{...j,active:!j.active});load()}
 async function del(id){if(confirm('Xóa lịch gửi này?')){await api('/api/jobs/'+id,'DELETE');load()}}
+
+const VARS=[['Ngày gửi','{{date}}'],['Thứ','{{weekday}}'],['Giờ','{{time}}'],['Ngày giờ','{{datetime}}'],['Ngày (số)','{{day}}'],['Tháng','{{month}}'],['Năm','{{year}}'],['Ngày mai','{{date+1}}'],['Hôm qua','{{date-1}}'],['Thứ của ngày mai','{{weekday+1}}']];
+let target=$('content');
+['subject','content'].forEach(id=>$(id).addEventListener('focus',()=>target=$(id)));
+$('chips').innerHTML=VARS.map(([l,t])=>`<button type="button" data-t="${t}" title="${t}">${l}</button>`).join('');
+$('chips').addEventListener('mousedown',e=>e.preventDefault());
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  const el=target,s=el.selectionStart??el.value.length,en=el.selectionEnd??s;
+  el.setRangeText(b.dataset.t,s,en,'end');el.focus()});
 load();
 </script>
 </body>

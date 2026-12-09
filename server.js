@@ -1,5 +1,4 @@
 require('dotenv').config();
-const crypto = require('crypto');
 const path = require('path');
 const express = require('express');
 const mongoose = require('mongoose');
@@ -13,18 +12,6 @@ app.use(express.json({ limit: '200kb' }));
 
 // Render dùng endpoint này để kiểm tra sống; cũng dùng cho UptimeRobot giữ server không ngủ
 app.get('/health', (_, res) => res.json({ ok: true }));
-
-// Đăng nhập Basic Auth cho toàn bộ trang quản trị
-const safeEq = (a, b) => {
-  const x = crypto.createHash('sha256').update(String(a)).digest();
-  const y = crypto.createHash('sha256').update(String(b)).digest();
-  return crypto.timingSafeEqual(x, y);
-};
-app.use((req, res, next) => {
-  const [u, ...rest] = Buffer.from((req.headers.authorization || '').split(' ')[1] || '', 'base64').toString().split(':');
-  if (safeEq(u, process.env.ADMIN_USER || 'admin') && safeEq(rest.join(':'), process.env.ADMIN_PASSWORD)) return next();
-  res.set('WWW-Authenticate', 'Basic realm="Auto Mail"').status(401).send('Cần đăng nhập');
-});
 
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -60,7 +47,6 @@ app.get('/api/logs', wrap(() => Log.find().sort({ createdAt: -1 }).limit(30)));
 
 (async () => {
   if (!process.env.MONGODB_URI) throw new Error('Thiếu MONGODB_URI');
-  if (!process.env.ADMIN_PASSWORD) throw new Error('Thiếu ADMIN_PASSWORD');
   await mongoose.connect(process.env.MONGODB_URI);
   app.listen(process.env.PORT || 3000, () => console.log('Server chạy'));
   scheduler.start();
