@@ -27,7 +27,7 @@ npm start              # http://localhost:3000
 - Ngày giờ trong nội dung luôn tính theo lúc bắt đầu lượt gửi, nên thử lại muộn vẫn ra đúng ngày.
 - Zalo báo: lỗi lần đầu (kèm thông báo sẽ thử lại), xong hẳn, hoặc bỏ cuộc. Không báo từng lần thử lại để tránh spam.
 - Nút "Gửi thử ngay" chỉ gửi 1 lần, không thử lại.
-- Tin Zalo liệt kê từng người đã nhận kèm link `/mail/<mã>` để xem lại đúng nội dung mail, và từng người còn lỗi kèm lý do. Mail được lưu trong MongoDB và tự xóa sau 30 ngày. Link dùng mã ngẫu nhiên nên không đoán được, nhưng ai có link đều xem được.
+- Tin Zalo gồm: tên lịch, giờ gửi, tiêu đề, người gửi, nội dung (tối đa 500 ký tự), từng người đã nhận kèm link mở mail trong Gmail và mã Brevo (messageId), từng người lỗi kèm lý do. Tin dài tự tách thành nhiều tin. Link Gmail chỉ mở được khi đăng nhập đúng hộp thư của người nhận; mail đã gửi lưu trong MongoDB 30 ngày.
 
 ## Lưu ý
 - **Trang quản trị hiện chưa có đăng nhập**: ai biết link đều xem/sửa/gửi được. Cần thêm đăng nhập trước khi chia sẻ link.
