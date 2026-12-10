@@ -257,6 +257,12 @@ nav.hide{transform:translateY(calc(100% + 16px))}
     <button type="button" class="btn p full" id="zaloBtn">Tìm chat id</button>
     <div id="zaloOut"></div>
   </section>
+  <section class="card">
+    <h2 style="margin-bottom:10px">Đánh thức server</h2>
+    <p class="lead" id="wakeInfo" style="margin:0 0 12px"></p>
+    <button type="button" class="btn p full" id="wakeBtn">Đồng bộ lại</button>
+    <div id="wakeOut"></div>
+  </section>
 </main>
 
 </div>
@@ -293,7 +299,7 @@ const STATUS={ok:['Thành công','m'],partial:['Gửi thiếu','a'],fail:['Thấ
 const TILES=['i','m','a','v','s','c'];
 const TZ='Asia/Ho_Chi_Minh';
 const $=id=>document.getElementById(id);
-let jobs=[],logs=[],EX=[],sheet=null,target=null; // sheet = {id, mode:'view'|'edit'|'new'}
+let jobs=[],logs=[],EX=[],sheet=null,target=null,wakeInfo={configured:false,lead:2}; // sheet = {id, mode:'view'|'edit'|'new'}
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(m._t);m._t=setTimeout(()=>m.style.display='none',3500)}
@@ -392,16 +398,24 @@ $('jobs').addEventListener('click',e=>{if(justDragged)return;const sw=e.target.c
 $('jobs').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('front')){e.preventDefault();openSheet(e.target.parentNode.dataset.id,'view')}});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#jobs'))closeRows()});
 async function delJob(id){const j=jobs.find(x=>x._id===id);if(!j||!confirm(`Xóa "${j.name}"?`))return;
-  try{await api('/api/jobs/'+id,'DELETE');if(sheet&&sheet.id===id)closeSheet();toast('Đã xóa');await load()}catch(e){toast(e.message)}}
+  try{const r=await api('/api/jobs/'+id,'DELETE');if(sheet&&sheet.id===id)closeSheet();toast(r.warn||'Đã xóa');await load()}catch(e){toast(e.message)}}
 $('addBtn').onclick=()=>openSheet(null,'new');
 
 /* ---------- Popup xem / sửa ---------- */
+// Dòng trạng thái lịch đánh thức (cron-job.org gọi server trước giờ gửi)
+function wakeAtText(j){const[h,m]=String(j.time).split(':').map(Number);let t=((h*60+m-wakeInfo.lead)%1440+1440)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
+function wakeText(j){
+  if(!wakeInfo.configured)return '<em>Chưa bật</em> (thiếu <b>CRONJOB_API_KEY</b> trên Render)';
+  if(j.wakeError)return 'Lỗi: '+esc(j.wakeError);
+  if(j.wakeJobId)return `Đã đặt: gọi server lúc <b>${wakeAtText(j)}</b> (trước giờ gửi ${wakeInfo.lead} phút)`;
+  return 'Chưa đặt. Vào tab Zalo, bấm <b>Đồng bộ lại</b>.'}
 const mailChips=j=>`<div class="mails">${j.recipients.map(m=>`<span>${esc(m)}</span>`).join('')}</div>`;
 async function renderView(j){
   $('sheetTitle').textContent=j.name;
   let sub=j.subject,body=j.content;
   $('sheetBody').innerHTML=`<div class="kv"><div class="k">Ngày giờ gửi</div><div class="dchips">${ORDER.map(d=>`<span class="${j.days.includes(d)?'on':''}">${D[d]}</span>`).join('')}<em>${esc(j.time)}</em></div>
       <div class="note">${j.active?'Đang bật':'Đang tạm tắt'}</div></div>
+    <div class="kv"><div class="k">Đánh thức server</div><div class="v box">${wakeText(j)}</div></div>
     <div class="kv"><div class="k">Tên người gửi</div><div class="v box">${j.senderName?esc(j.senderName):'<em>Mặc định</em>'}</div></div>
     <div class="kv"><div class="k">Email nhận (${j.recipients.length})</div>${mailChips(j)}</div>
     <div class="kv"><div class="k">Tiêu đề</div><div class="v box" id="vSub"></div></div>
@@ -454,7 +468,7 @@ $('sheetBody').addEventListener('click',async e=>{
     if(a==='run'){b.disabled=true;try{const r=await api(`/api/jobs/${id}/run`,'POST');toast(r.status==='ok'?'Đã gửi thử xong':'Gửi lỗi: '+(r.error||''));load()}finally{b.disabled=false}return}
     if(a==='prev')return preview();
     if(a==='cancel')return sheet.mode==='edit'?openSheet(id,'view'):closeSheet();
-    if(a==='save'){const saved=await api(id?'/api/jobs/'+id:'/api/jobs',id?'PUT':'POST',formData());toast('Đã lưu');await load();
+    if(a==='save'){const saved=await api(id?'/api/jobs/'+id:'/api/jobs',id?'PUT':'POST',formData());toast(saved.wakeError?'Đã lưu, nhưng chưa đặt được lịch đánh thức: '+saved.wakeError:'Đã lưu');await load();
       if(id)openSheet(id,'view');else{closeSheet();setAcc(true)}}
   }catch(err){toast(err.message)}});
 
@@ -471,10 +485,24 @@ $('zaloBtn').onclick=async()=>{const b=$('zaloBtn');b.disabled=true;b.textConten
 $('zaloOut').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;
   try{await navigator.clipboard.writeText(b.dataset.copy);toast('Đã sao chép chat id')}catch(_){toast('Hãy bấm giữ vào dãy số để sao chép')}});
 
+/* ---------- Đánh thức server (cron-job.org) ---------- */
+function renderWake(){
+  $('wakeInfo').innerHTML=wakeInfo.configured
+    ?`Server tự được gọi dậy <b>${wakeInfo.lead} phút trước</b> giờ gửi của mỗi lịch, qua cron-job.org. Thêm, sửa, xóa lịch sẽ tự cập nhật. Bấm nút dưới nếu cần tạo lại toàn bộ.`
+    :`Chưa bật. Trên Render đặt biến <b>CRONJOB_API_KEY</b> (lấy ở cron-job.org → Settings). Bật xong, mỗi lịch gửi sẽ tự có lịch đánh thức server trước giờ gửi.`;
+  $('wakeBtn').disabled=!wakeInfo.configured}
+$('wakeBtn').onclick=async()=>{const b=$('wakeBtn');b.disabled=true;b.textContent='Đang đồng bộ…';
+  try{const r=await api('/api/wake/sync','POST');
+    $('wakeOut').innerHTML=`<p class="empty">Xong: ${r.ok} lịch ổn${r.failed?`, ${r.failed} lỗi`:''}.</p>`+r.errors.map(x=>`<p class="empty">${esc(x.name)}: ${esc(x.error)}</p>`).join('');
+    await load()}
+  catch(e){$('wakeOut').innerHTML=`<p class="empty">${esc(e.message)}</p>`}
+  b.disabled=!wakeInfo.configured;b.textContent='Đồng bộ lại'};
+
 /* ---------- Khởi động ---------- */
 async function load(){
   [jobs,logs]=await Promise.all([api('/api/jobs'),api('/api/logs')]);
   renderHome();renderJobs();renderLogs();}
+api('/api/wake').then(w=>{wakeInfo=w;renderWake()}).catch(()=>renderWake());
 // Ví dụ giá trị thật cho từng nút chèn (do server tính, đúng múi giờ)
 api('/api/preview','POST',{subject:VARS.map(v=>v[1]).join('|'),content:''}).then(p=>{EX=p.subject.split('|')}).catch(()=>{});
 go(location.hash.slice(1),false);
