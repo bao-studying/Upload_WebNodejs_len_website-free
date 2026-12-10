@@ -5,8 +5,14 @@
 Gửi mail tự động theo lịch tuần qua **Brevo**, báo cáo kết quả qua **Zalo bot**. Nội dung tự cập nhật ngày giờ mỗi lần gửi.
 
 ## Biến trong nội dung (bấm nút chọn sẵn dưới ô nội dung)
-`{{date}}` 22/12/2026 · `{{day}}` · `{{month}}` · `{{year}}` · `{{weekday}}` Thứ Ba · `{{time}}` · `{{datetime}}`
-Cộng/trừ ngày: `{{date+1}}` (ngày mai), `{{date-1}}` (hôm qua).
+Dạng tiếng Việt (nút chèn trong giao diện): `{Ngày gửi}` 22/12/2026 · `{Ngày}` · `{Tháng}` · `{Năm}` · `{Thứ}` Thứ Ba · `{Giờ}` · `{Ngày giờ}` · `{Ngày mai}` · `{Hôm qua}`
+Dạng cũ vẫn dùng được: `{{date}}` · `{{day}}` · `{{month}}` · `{{year}}` · `{{weekday}}` · `{{time}}` · `{{datetime}}`, cộng/trừ ngày: `{{date+1}}` (ngày mai), `{{date-1}}` (hôm qua).
+
+## Giao diện (mobile trước)
+- Thanh trên và thanh dưới **cố định** ở mọi trang, kể cả khi mở popup. Thanh dưới có 4 tab: **Trang chủ** (báo cáo hôm nay), **Nội dung** (danh sách lịch, vuốt dòng sang trái để Xoá / Sửa, bấm vào dòng để xem chi tiết), **Tạo mới** (form tạo lịch), **Lịch sử** (nhật ký gửi, lọc, tìm kiếm).
+- Chuông: cảnh báo hôm nay. Avatar: ngăn **Tài khoản** (đổi sáng/tối, trạng thái Brevo/Zalo, tra chat id Zalo, đánh thức server, hướng dẫn).
+- Lịch gửi chọn theo **thứ trong tuần** hoặc, ở mục **Nâng cao**, theo **các ngày cụ thể trong tháng** (ví dụ 5, 15, 25 hằng tháng). Hai kiểu loại trừ nhau trên giao diện; phía server nếu có cả hai thì ngày nào khớp một trong hai đều gửi.
+- `GET /api/status` cho biết Brevo/Zalo đã cấu hình chưa (không lộ khóa). `GET /api/logs?limit=` (mặc định 30, tối đa 500).
 
 ## Chạy local
 ```bash
@@ -33,8 +39,9 @@ npm start              # http://localhost:3000
 Render free ngủ khi không có ai truy cập, nên đến giờ hẹn mà server ngủ thì mail không đi. App tự tạo lịch trên [cron-job.org](https://cron-job.org) để gọi `/health` **trước giờ gửi `WAKE_LEAD_MINUTES` phút** (mặc định 2).
 1. cron-job.org → Settings → tạo API key (để trống giới hạn IP, vì IP của Render có thể đổi).
 2. Trên Render đặt biến `CRONJOB_API_KEY` (không đưa vào code hay repo).
-3. Thêm, sửa, xóa lịch gửi sẽ tự thêm, sửa, xóa lịch đánh thức tương ứng. Tab Zalo có nút **Đồng bộ lại** để tạo lại toàn bộ (cũng dùng khi đổi địa chỉ app).
-- Lịch gửi tắt thì lịch đánh thức cũng tắt. Lỗi từ cron-job.org không làm hỏng việc lưu lịch gửi, chỉ hiện ở màn xem lịch.
+3. Thêm, sửa, xóa lịch gửi sẽ tự thêm, sửa, xóa lịch đánh thức tương ứng. Ngăn **Tài khoản → Đánh thức server** có nút **Đồng bộ lại** để tạo lại toàn bộ (cũng dùng khi đổi địa chỉ app).
+- Lịch gửi tắt thì lịch đánh thức cũng tắt. Lịch theo ngày trong tháng thì lịch đánh thức cũng chạy đúng các ngày đó (ngày 1 lùi về cuối tháng trước nếu giờ đánh thức rơi vào 23:xx).
+- Lỗi từ cron-job.org không làm hỏng việc lưu lịch gửi, chỉ hiện ở màn chi tiết lịch.
 - cron-job.org giới hạn 100 lệnh API mỗi ngày và tạo mới tối đa 5 lệnh mỗi phút, nên app chỉ gọi API khi bạn thêm, sửa, xóa hoặc bấm đồng bộ.
 - Chỉ đánh thức quanh giờ gửi. Bấm "Gửi thử ngay" lúc server đang ngủ vẫn phải chờ 1 đến 3 phút để server dậy.
 
