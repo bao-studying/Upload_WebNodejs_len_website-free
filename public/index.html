@@ -402,6 +402,7 @@ async function renderView(j){
   let sub=j.subject,body=j.content;
   $('sheetBody').innerHTML=`<div class="kv"><div class="k">Ngày giờ gửi</div><div class="dchips">${ORDER.map(d=>`<span class="${j.days.includes(d)?'on':''}">${D[d]}</span>`).join('')}<em>${esc(j.time)}</em></div>
       <div class="note">${j.active?'Đang bật':'Đang tạm tắt'}</div></div>
+    <div class="kv"><div class="k">Tên người gửi</div><div class="v box">${j.senderName?esc(j.senderName):'<em>Mặc định</em>'}</div></div>
     <div class="kv"><div class="k">Email nhận (${j.recipients.length})</div>${mailChips(j)}</div>
     <div class="kv"><div class="k">Tiêu đề</div><div class="v box" id="vSub"></div></div>
     <div class="kv"><div class="k">Nội dung</div><div class="v box" id="vBody"></div><div class="note">Ngày giờ trong nội dung đã được thay bằng hôm nay.</div></div>
@@ -414,6 +415,7 @@ function renderForm(j){
   $('sheetTitle').textContent=isNew?'Thêm nội dung mới':'Chỉnh sửa nội dung';
   $('sheetBody').innerHTML=`<form onsubmit="return false">
     <div><label class="l" for="fName">Tên lịch gửi</label><input type="text" id="fName" placeholder="Ví dụ: Nhắc báo cáo hằng ngày" value="${esc(j.name)}"></div>
+    <div><label class="l" for="fSender">Tên người gửi</label><input type="text" id="fSender" maxlength="60" placeholder="Để trống = dùng tên mặc định" value="${esc(j.senderName||'')}"><div class="hint">Tên hiện ở ô "From" trong hộp thư người nhận. Địa chỉ email gửi vẫn là địa chỉ đã cài trên server.</div></div>
     <div><label class="l" for="fRec">Email nhận</label><input type="text" id="fRec" placeholder="a@gmail.com, b@gmail.com" value="${esc(j.recipients.join(', '))}"><div class="hint">Ngăn cách bằng dấu phẩy. Mỗi người nhận một mail riêng.</div></div>
     <div><div class="l">Gửi vào các thứ</div><div class="days" id="fDays">${ORDER.map(d=>`<label class="${d===0||d===6?'wk':''}"><input type="checkbox" value="${d}" ${j.days.includes(d)?'checked':''}>${D[d]}</label>`).join('')}</div></div>
     <div><label class="l" for="fTime">Giờ gửi</label><input type="time" id="fTime" value="${esc(j.time)}"></div>
@@ -437,7 +439,7 @@ function closeSheet(){$('sheetWrap').hidden=true;document.body.classList.remove(
 $('sheetClose').onclick=closeSheet;
 $('sheetWrap').addEventListener('click',e=>{if(e.target.hasAttribute('data-close'))closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('sheetWrap').hidden)closeSheet();else if(!$('menu').hidden){setMenu(false);$('menuBtn').focus()}}});
-const formData=()=>({name:$('fName').value,recipients:$('fRec').value,days:[...document.querySelectorAll('#fDays input:checked')].map(i=>+i.value),time:$('fTime').value,subject:$('fSub').value,content:$('fBody').value,active:$('fActive').checked});
+const formData=()=>({name:$('fName').value,senderName:$('fSender').value,recipients:$('fRec').value,days:[...document.querySelectorAll('#fDays input:checked')].map(i=>+i.value),time:$('fTime').value,subject:$('fSub').value,content:$('fBody').value,active:$('fActive').checked});
 async function preview(silent){try{const p=await api('/api/preview','POST',formData());const v=$('preview');v.style.display='block';
   v.innerHTML='<small>Xem trước hôm nay</small><b></b><div></div>';v.querySelector('b').textContent=p.subject;v.querySelector('div').textContent=p.content}catch(e){if(!silent)toast(e.message)}}
 $('sheetBody').addEventListener('focusin',e=>{if(e.target.id==='fSub'||e.target.id==='fBody'){target=e.target;const l=$('focusLabel');if(l)l.textContent=e.target.id==='fSub'?'Tiêu đề':'Nội dung'}});

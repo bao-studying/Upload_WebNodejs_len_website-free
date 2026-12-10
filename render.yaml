@@ -14,9 +14,9 @@ services:
       - key: CATCHUP_MINUTES
         value: "120"
       - key: MAX_RETRIES
-        value: "5"
+        value: "10"
       - key: RETRY_DELAY_MINUTES
-        value: "2"
+        value: "1"
       - key: MONGODB_URI
         sync: false
       - key: BREVO_API_KEY

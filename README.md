@@ -23,7 +23,7 @@ npm start              # http://localhost:3000
 
 ## Cơ chế gửi bù và thử lại
 - **Server ngủ**: Render free thức dậy mất ~2-3 phút. Ngay khi chạy lại, hệ thống gửi bù mọi lịch đã quá giờ hẹn trong `CATCHUP_MINUTES` (mặc định 120 phút), không gửi trùng.
-- **Gửi lỗi** (Brevo lỗi, mạng chưa sẵn sàng...): chỉ thử lại những người chưa nhận được, mỗi `RETRY_DELAY_MINUTES` phút, tối đa `MAX_RETRIES` lần (mặc định 2 phút x 5 lần).
+- **Gửi lỗi** (Brevo lỗi, mạng chưa sẵn sàng...): chỉ thử lại những người chưa nhận được, mỗi `RETRY_DELAY_MINUTES` phút, tối đa `MAX_RETRIES` lần (mặc định 1 phút x 10 lần, tổng ~10 phút, đủ cho lúc Render thức dậy).
 - Ngày giờ trong nội dung luôn tính theo lúc bắt đầu lượt gửi, nên thử lại muộn vẫn ra đúng ngày.
 - Zalo báo: lỗi lần đầu (kèm thông báo sẽ thử lại), xong hẳn, hoặc bỏ cuộc. Không báo từng lần thử lại để tránh spam.
 - Nút "Gửi thử ngay" chỉ gửi 1 lần, không thử lại.

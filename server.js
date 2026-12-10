@@ -26,7 +26,9 @@ function clean(b) {
   if (!days.length) throw new Error('Chọn ít nhất 1 ngày trong tuần');
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(b.time || '')) throw new Error('Giờ gửi không hợp lệ');
   if (!String(b.subject || '').trim() || !String(b.content || '').trim()) throw new Error('Nhập tiêu đề và nội dung');
-  return { name: b.name.trim(), recipients, days, time: b.time, subject: b.subject, content: b.content, active: b.active !== false };
+  // Tên người gửi: bỏ ký tự có thể làm hỏng header From, tối đa 60 ký tự
+  const senderName = String(b.senderName || '').replace(/[<>"\r\n]/g, '').trim().slice(0, 60);
+  return { name: b.name.trim(), recipients, senderName, days, time: b.time, subject: b.subject, content: b.content, active: b.active !== false };
 }
 const wrap = (fn) => async (req, res) => {
   try { res.json(await fn(req)); } catch (e) { res.status(400).json({ error: e.message }); }
