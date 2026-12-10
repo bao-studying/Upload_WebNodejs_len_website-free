@@ -20,16 +20,17 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function clean(b) {
   const recipients = (Array.isArray(b.recipients) ? b.recipients : String(b.recipients || '').split(/[,;\s]+/)).map((s) => s.trim()).filter(Boolean);
   const days = [...new Set((b.days || []).map(Number))].filter((d) => d >= 0 && d <= 6);
+  const monthDays = [...new Set((b.monthDays || []).map(Number))].filter((d) => d >= 1 && d <= 31).sort((x, y) => x - y);
   const bad = recipients.find((e) => !EMAIL.test(e));
   if (!String(b.name || '').trim()) throw new Error('Nhập tên lịch gửi');
   if (!recipients.length) throw new Error('Nhập ít nhất 1 email nhận');
   if (bad) throw new Error(`Email không hợp lệ: ${bad}`);
-  if (!days.length) throw new Error('Chọn ít nhất 1 ngày trong tuần');
+  if (!days.length && !monthDays.length) throw new Error('Chọn ít nhất 1 ngày gửi');
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(b.time || '')) throw new Error('Giờ gửi không hợp lệ');
   if (!String(b.subject || '').trim() || !String(b.content || '').trim()) throw new Error('Nhập tiêu đề và nội dung');
   // Tên người gửi: bỏ ký tự có thể làm hỏng header From, tối đa 60 ký tự
   const senderName = String(b.senderName || '').replace(/[<>"\r\n]/g, '').trim().slice(0, 60);
-  return { name: b.name.trim(), recipients, senderName, days, time: b.time, subject: b.subject, content: b.content, active: b.active !== false };
+  return { name: b.name.trim(), recipients, senderName, days, monthDays, time: b.time, subject: b.subject, content: b.content, active: b.active !== false };
 }
 const wrap = (fn) => async (req, res) => {
   try { res.json(await fn(req)); } catch (e) { res.status(400).json({ error: e.message }); }
@@ -85,7 +86,15 @@ app.post('/api/preview', wrap((req) => {
   return { subject: render(req.body.subject, tz), content: render(req.body.content, tz) };
 }));
 app.get('/api/zalo/chats', wrap(() => zaloChats()));
-app.get('/api/logs', wrap(() => Log.find().sort({ createdAt: -1 }).limit(30)));
+app.get('/api/logs', wrap((req) => Log.find().sort({ createdAt: -1 }).limit(Math.min(Number(req.query.limit) || 30, 500))));
+// Trạng thái cấu hình (không lộ khóa bí mật)
+app.get('/api/status', wrap(() => ({
+  brevo: !!(process.env.BREVO_API_KEY && process.env.BREVO_SENDER_EMAIL),
+  zaloToken: !!process.env.ZALO_BOT_TOKEN,
+  zaloChat: !!process.env.ZALO_CHAT_ID,
+  tz: process.env.TZ_NAME || 'Asia/Ho_Chi_Minh',
+  version: require('./package.json').version,
+})));
 
 
 (async () => {
