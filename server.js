@@ -80,7 +80,11 @@ app.post('/api/wake/sync', wrap(async () => {
   }
   return { ok, failed: errors.length, errors };
 }));
-app.post('/api/jobs/:id/run', wrap(async (req) => scheduler.runJob(found(await Job.findById(req.params.id)), true)));
+app.post('/api/jobs/:id/run', wrap(async (req) => {
+  const to = String(req.body?.to || '').trim();
+  if (to && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) throw Object.assign(new Error('Email không hợp lệ'), { status: 400 });
+  return scheduler.runJob(found(await Job.findById(req.params.id)), true, to);
+}));
 app.post('/api/preview', wrap((req) => {
   const tz = process.env.TZ_NAME || 'Asia/Ho_Chi_Minh';
   return { subject: render(req.body.subject, tz), content: render(req.body.content, tz) };

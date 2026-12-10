@@ -466,7 +466,12 @@ function sheet(n,{head='',body='',foot='',label='',col=false}){
   L.querySelector('.sb').innerHTML=body;hydrate(L.querySelector('.sb'));
   const f=L.querySelector('.sf');f.innerHTML=foot;f.hidden=!foot;f.classList.toggle('col',col);hydrate(f);
   if(L.hidden){L.hidden=false;document.body.classList.add('lock');s.focus()}}
-function closeLayer(n){const L=LAY[n];if(L.hidden)return;L.hidden=true;
+let askRes=null;
+function ask(title,msg,ok,danger){return new Promise(res=>{askRes=res;
+  sheet(2,{label:title,head:`<div class="grow"><h2>${esc(title)}</h2></div>`,body:`<p style="margin:4px 0 8px">${msg}</p>`,
+    foot:`<button type="button" class="btn" data-act="askNo">Huỷ</button><button type="button" class="btn p" ${danger?'style="background:#DC3A3A;border-color:#DC3A3A;color:#fff"':''} data-act="askYes">${esc(ok)}</button>`})})}
+function askDone(v){const r=askRes;askRes=null;closeLayer(2);if(r)r(v)}
+function closeLayer(n){const L=LAY[n];if(L.hidden)return;L.hidden=true;if(n===2&&askRes){const r=askRes;askRes=null;r(false)}
   if(LAY[1].hidden&&LAY[2].hidden&&$('drawer').hidden)document.body.classList.remove('lock');
   if(n===1)D1=null;if(n===2)CAL=null;
   if(LAY[2].hidden&&LAY[1].hidden&&lastFocus&&document.contains(lastFocus))try{lastFocus.focus()}catch(_){}}
@@ -543,7 +548,7 @@ $('cList').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.t
 $('cQ').addEventListener('input',e=>{ui.q=e.target.value;renderContent()});
 
 async function putJob(j,patch){return api('/api/jobs/'+j._id,'PUT',{name:j.name,senderName:j.senderName||'',recipients:j.recipients,days:j.days,monthDays:j.monthDays||[],time:j.time,subject:j.subject,content:j.content,active:j.active,...patch})}
-async function delJob(id){const j=jobs.find(x=>x._id===id);if(!j||!confirm(`Xoá lịch "${j.name}"?`))return;
+async function delJob(id){const j=jobs.find(x=>x._id===id);if(!j||!(await ask('Xoá lịch gửi?',`Xoá lịch <b>${esc(j.name)}</b>? Không thể hoàn tác.`,'Xoá',true)))return;
   try{const r=await api('/api/jobs/'+id,'DELETE');if(D1&&D1.id===id)closeLayer(1);toast(r.warn||'Đã xoá');await load()}catch(e){toast(e.message)}}
 
 /* ============ Form dùng chung (Tạo mới + Sửa trong popup) ============ */
@@ -663,6 +668,7 @@ function renderDetail(){
           <div><div class="t">${ic('send',18)}Qua Brevo</div><small>${zOn?'Báo cáo Zalo':'Chưa báo Zalo'}</small></div></div></div>
         <div class="lab">Email nhận</div><div class="mails">${j.recipients.map(m=>`<span class="ro">${esc(m)}</span>`).join('')}</div>
         <div class="sbox"><div class="k">${ic('user',16)}Tên người gửi</div><div class="v">${j.senderName?esc(j.senderName):'<em>Mặc định</em>'}</div><hr><div class="k">${ic('clock',16)}Đánh thức server</div><div class="v">${wakeText(j)}</div></div>
+        <button type="button" class="btn" style="width:100%;margin-top:14px" data-act="dTest">${ic('send',20)}Gửi thử</button>
         <div class="sbox"><div class="k">${ic('mail',16)}Tiêu đề email</div><div class="v">${esc(j.subject)}</div><hr><div class="k">${ic('file',16)}Nội dung email</div><div class="v">${esc(j.content)}</div>
           ${usedVars(j).length?`<div class="vch">${usedVars(j).map(v=>`<span>{${v}}</span>`).join('')}</div>`:''}</div>`,foot});
   }else{
@@ -749,6 +755,17 @@ const ACTS={
   logOpen:b=>openLog(+b.dataset.i),
   cPreview:()=>{try{showPreview(createForm.get())}catch(e){toast(e.message)}},
   cSave:async b=>{try{const d=createForm.get();b.disabled=true;const sv=await api('/api/jobs','POST',d);toast(sv.wakeError?'Đã lưu, nhưng chưa đặt được lịch đánh thức: '+sv.wakeError:'Đã lưu lịch gửi');createForm.load({});await load();go('content')}catch(e){toast(e.message)}finally{b.disabled=false}},
+  askYes:()=>askDone(true),askNo:()=>askDone(false),
+  dTest:()=>{const j=jobs.find(x=>x._id===D1.id);if(!j)return;
+    sheet(2,{label:'Gửi thử',head:'<div class="grow"><h2>Gửi thử</h2><p>Gửi mail thật bằng nội dung của lịch này</p></div>',
+      body:`<div class="fl" style="margin-top:6px">✉️ Gửi tới</div><input class="ul" id="tTo" type="email" inputmode="email" placeholder="Để trống = gửi cho cả ${j.recipients.length} người nhận" aria-label="Email nhận thử"><p class="hint">Nhập 1 email của bạn để thử riêng trước khi gửi cho mọi người. Lần thử không tính là lần gửi theo lịch và không tự thử lại.</p><div id="tOut"></div>`,
+      foot:'<button type="button" class="btn" data-act="closeTop">Huỷ</button><button type="button" class="btn p" data-act="tGo">Gửi thử ngay</button>'})},
+  tGo:async b=>{const j=jobs.find(x=>x._id===D1.id),to=$('tTo').value.trim();
+    if(to&&!EMAIL.test(to))return toast('Email không hợp lệ');
+    b.disabled=true;b.textContent='Đang gửi…';
+    try{const r=await api('/api/jobs/'+j._id+'/run','POST',{to});closeLayer(2);
+      toast(r.status==='ok'?`Đã gửi thử (${r.sent} mail). Kiểm tra hộp thư và tin Zalo`:r.status==='partial'?`Gửi được ${r.sent}, lỗi ${r.failed}: ${r.error||''}`:`Gửi thất bại: ${r.error||'không rõ lỗi'}`);await load()}
+    catch(e){toast(e.message);b.disabled=false;b.textContent='Gửi thử ngay'}},
   dEdit:()=>{D1.mode='edit';renderDetail()},
   dCancel:()=>{D1.mode='view';renderDetail()},
   dPreview:()=>{const j=jobs.find(x=>x._id===D1.id);try{showPreview(D1.mode==='edit'?D1.form.get():j)}catch(e){toast(e.message)}},
