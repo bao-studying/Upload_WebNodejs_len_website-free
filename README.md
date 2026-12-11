@@ -35,17 +35,6 @@ npm start              # http://localhost:3000
 - Nút "Gửi thử ngay" chỉ gửi 1 lần, không thử lại.
 - Tin Zalo gồm: tên lịch, giờ gửi, tiêu đề, người gửi, nội dung (tối đa 500 ký tự), từng người đã nhận kèm link xem mail trong Brevo (`app.brevo.com/transactional/email/preview/uuid/...`, cần đăng nhập Brevo), từng người lỗi kèm lý do. Tin dài tự tách thành nhiều tin. App tra uuid qua API Brevo sau khi gửi; nếu Brevo chưa kịp ghi log thì tin Zalo chỉ hiện mã messageId để tra tay trong Transactional → Logs. Mail đã gửi lưu trong MongoDB 30 ngày.
 
-## Tự đánh thức Render (cron-job.org)
-Render free ngủ khi không có ai truy cập, nên đến giờ hẹn mà server ngủ thì mail không đi. App tự tạo lịch trên [cron-job.org](https://cron-job.org) để gọi `/health` **trước giờ gửi `WAKE_LEAD_MINUTES` phút** (mặc định 5).
-1. cron-job.org → Settings → tạo API key (để trống giới hạn IP, vì IP của Render có thể đổi).
-2. Trên Render đặt biến `CRONJOB_API_KEY` (không đưa vào code hay repo).
-3. Thêm, sửa, xóa lịch gửi sẽ tự thêm, sửa, xóa lịch đánh thức tương ứng. Ngăn **Tài khoản → Đánh thức server** có nút **Đồng bộ lại** để tạo lại toàn bộ (cũng dùng khi đổi địa chỉ app).
-- Tự đồng bộ: khi server khởi động, lịch nào chưa có lịch đánh thức, đang lỗi hoặc lệch giờ (ví dụ vừa đổi `WAKE_LEAD_MINUTES`) sẽ được tạo/sửa lại; lịch đã ổn thì không gọi API.
-- Lịch gửi tắt thì lịch đánh thức cũng tắt. Lịch theo ngày trong tháng thì lịch đánh thức cũng chạy đúng các ngày đó (ngày 1 lùi về cuối tháng trước nếu giờ đánh thức rơi vào 23:xx).
-- Lỗi từ cron-job.org không làm hỏng việc lưu lịch gửi, chỉ hiện ở màn chi tiết lịch.
-- cron-job.org giới hạn 100 lệnh API mỗi ngày và tạo mới tối đa 5 lệnh mỗi phút, nên app chỉ gọi API khi bạn thêm, sửa, xóa hoặc bấm đồng bộ.
-- Chỉ đánh thức quanh giờ gửi. Bấm "Gửi thử ngay" lúc server đang ngủ vẫn phải chờ 1 đến 3 phút để server dậy.
-
 ## Lưu ý
 - **Trang quản trị hiện chưa có đăng nhập**: ai biết link đều xem/sửa/gửi được. Cần thêm đăng nhập trước khi chia sẻ link.
 - Server ngủ thì mail trễ vài phút. Muốn đúng giờ hơn, dùng UptimeRobot ping `https://<app>.onrender.com/health` mỗi 5 phút.
@@ -57,7 +46,7 @@ Render free ngủ khi không có ai truy cập, nên đến giờ hẹn mà serv
 - `testwebsite/`: bản demo "Hello Heroku" cũ, giữ nguyên, không ảnh hưởng.
 
 ## Gửi mail đúng giờ không cần server Render thức (GitHub Actions)
-Render free ngủ và cron-job.org không đánh thức được ổn định, nên repo có sẵn workflow `.github/workflows/tick.yml`: cứ 5 phút GitHub tự chạy `scripts/tick.js` (cùng logic scheduler: gửi theo lịch, gửi bù, thử lại, báo Zalo). Repo công khai thì Actions miễn phí.
+Render free ngủ nên không đảm bảo gửi đúng giờ, vì vậy repo có sẵn workflow `.github/workflows/tick.yml`: cứ 5 phút GitHub tự chạy `scripts/tick.js` (cùng logic scheduler: gửi theo lịch, gửi bù, thử lại, báo Zalo). Repo công khai thì Actions miễn phí.
 
 Cách bật:
 1. GitHub repo → **Settings → Secrets and variables → Actions → New repository secret**, tạo các secret (giá trị lấy từ Environment trên Render): `MONGODB_URI`, `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, và nếu dùng thì `BREVO_SENDER_NAME`, `ZALO_BOT_TOKEN`, `ZALO_CHAT_ID`.

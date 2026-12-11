@@ -423,7 +423,7 @@ const VARS=['Ngày gửi','Thứ','Giờ','Ngày giờ','Tháng','Năm','Hôm qu
 const EN2VI={datetime:'Ngày giờ',date:'Ngày gửi','date+1':'Ngày mai','date-1':'Hôm qua',day:'Ngày',weekday:'Thứ',time:'Giờ',month:'Tháng',year:'Năm'};
 const TZ='Asia/Ho_Chi_Minh';
 const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-let jobs=[],logs=[],status={},wakeInfo={configured:false,lead:5},D1=null,CAL=null,lastFocus=null;
+let jobs=[],logs=[],status={},D1=null,CAL=null,lastFocus=null;
 const ui={filter:'all',q:'',hFilter:'all',hRange:'month',hq:''};
 
 let toastT;function toast(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>m.style.display='none',3200)}
@@ -549,7 +549,7 @@ $('cQ').addEventListener('input',e=>{ui.q=e.target.value;renderContent()});
 
 async function putJob(j,patch){return api('/api/jobs/'+j._id,'PUT',{name:j.name,senderName:j.senderName||'',recipients:j.recipients,days:j.days,monthDays:j.monthDays||[],time:j.time,subject:j.subject,content:j.content,active:j.active,...patch})}
 async function delJob(id){const j=jobs.find(x=>x._id===id);if(!j||!(await ask('Xoá lịch gửi?',`Xoá lịch <b>${esc(j.name)}</b>? Không thể hoàn tác.`,'Xoá',true)))return;
-  try{const r=await api('/api/jobs/'+id,'DELETE');if(D1&&D1.id===id)closeLayer(1);toast(r.warn||'Đã xoá');await load()}catch(e){toast(e.message)}}
+  try{const r=await api('/api/jobs/'+id,'DELETE');if(D1&&D1.id===id)closeLayer(1);toast('Đã xoá');await load()}catch(e){toast(e.message)}}
 
 /* ============ Form dùng chung (Tạo mới + Sửa trong popup) ============ */
 function makeForm(root){
@@ -632,37 +632,6 @@ function renderCal(){
     foot:`<button type="button" class="btn p" data-act="calSave">Lưu ngày đã chọn</button><div class="r2"><button type="button" class="btn soft" data-act="calTimeF">Sửa thời gian</button><span>or</span><button type="button" class="btn" data-act="closeTop">Huỷ</button></div>`,col:true});
   $('calTime').addEventListener('input',e=>{CAL.time=e.target.value||CAL.time;$('calChips').innerHTML=calChips();$('calT').textContent=CAL.time})}
 
-/* ============ Đánh thức server (cron-job.org) ============ */
-function wakeAtText(j){const[h,m]=String(j.time).split(':').map(Number);const t=((h*60+m-wakeInfo.lead)%1440+1440)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
-function wakeText(j){
-  if(!wakeInfo.configured)return 'Chưa bật (thiếu <b>CRONJOB_API_KEY</b> trên Render)';
-  if(j.wakeError)return 'Lỗi: '+esc(j.wakeError);
-  if(j.wakeJobId)return `Đã đặt: gọi server lúc <b>${j.wakeAt||wakeAtText(j)}</b> (trước giờ gửi ${wakeInfo.lead} phút)`;
-  return 'Chưa đặt. Vào Tài khoản → Đánh thức server, bấm <b>Đồng bộ lại</b>.'}
-function wakeState(j){
-  if(!wakeInfo.configured)return['off','Chưa bật'];
-  if(j.wakeError)return['er','Lỗi'];
-  if(!j.wakeJobId)return['wa','Chưa đặt'];
-  return j.active?['ok','Đã đặt '+(j.wakeAt||wakeAtText(j))]:['off','Tạm tắt'];}
-function wakeSummary(){
-  if(!wakeInfo.configured)return 'Chưa bật (thiếu CRONJOB_API_KEY)';
-  if(wakeInfo.keepAlive&&wakeInfo.keepAlive.error)return 'Chưa đặt được job giữ server thức • bấm để xem';
-  const bad=jobs.filter(j=>j.wakeError||!j.wakeJobId).length;
-  return bad?`${bad}/${jobs.length} lịch chưa ổn • bấm để xem`:`Đang hoạt động: ${jobs.length} lịch • gọi dậy trước ${wakeInfo.lead} phút`}
-function keepLine(){const k=wakeInfo.keepAlive;if(!wakeInfo.configured||!k||(!k.ok&&!k.error&&!k.checkedAt))return '';return `<div class="lrow"><div><b>Giữ server thức</b><small>${k&&k.ok?'Gọi /health mỗi 10 phút':esc((k&&k.error)||'Chưa đồng bộ, bấm Đồng bộ lại')}</small></div><span class="bd ${k&&k.ok?'ok':'er'}">${k&&k.ok?'Đã đặt':'Lỗi'}</span></div>`}
-function wakeList(){return keepLine()+(jobs.length?jobs.map(j=>{const[c,t]=wakeState(j);return `<div class="lrow"><div><b>${esc(j.name)}</b><small>${j.wakeError?esc(j.wakeError):'Gửi lúc '+esc(j.time)}</small></div><span class="bd ${c}">${esc(t)}</span></div>`}).join(''):'<p class="empty">Chưa có lịch nào.</p>')}
-function openWake(){closeDrawer();
-  sheet(2,{label:'Đánh thức server',head:'<div class="grow"><h2>Đánh thức server</h2><p>Qua cron-job.org</p></div>',
-    body:`<p class="sub" style="margin:0 0 12px">${wakeInfo.configured
-      ?`Mỗi lịch có job gọi dậy <b>${wakeInfo.lead} phút trước</b> giờ gửi. Thêm, sửa, xoá lịch sẽ tự cập nhật. Server khởi động cũng tự đồng bộ các lịch chưa ổn. Bấm nút dưới nếu cần tạo lại toàn bộ.`
-      :'Chưa bật. Trên Render đặt biến <b>CRONJOB_API_KEY</b> (lấy ở cron-job.org → Settings). Bật xong, mỗi lịch gửi sẽ tự có lịch đánh thức server trước giờ gửi.'}</p><div id="wOut"></div><div id="wList">${wakeList()}</div>`,
-    foot:`<button type="button" class="btn p" data-act="wakeSync" ${wakeInfo.configured?'':'disabled'}>Đồng bộ lại</button>`})}
-async function wakeSync(b){b.disabled=true;b.textContent='Đang đồng bộ…';
-  try{const r=await api('/api/wake/sync','POST');
-    $('wOut').innerHTML=`<p class="empty">Xong: ${r.ok} lịch ổn${r.failed?`, ${r.failed} lỗi`:''}.</p>`+r.errors.map(x=>`<p class="empty">${esc(x.name)}: ${esc(x.error)}</p>`).join('');
-    wakeInfo=await api('/api/wake');await load();$('wList').innerHTML=wakeList()}
-  catch(e){$('wOut').innerHTML=`<p class="empty">${esc(e.message)}</p>`}
-  b.disabled=!wakeInfo.configured;b.textContent='Đồng bộ lại'}
 
 /* ============ Popup chi tiết / sửa ============ */
 function openDetail(id,edit=false){const j=jobs.find(x=>x._id===id);if(!j)return;D1={id,mode:edit?'edit':'view'};renderDetail()}
@@ -679,7 +648,7 @@ function renderDetail(){
           <div><div class="t">${ic('users',18)}${num(j.recipients.length)}</div><small>người nhận</small></div>
           <div><div class="t">${ic('send',18)}Qua Brevo</div><small>${zOn?'Báo cáo Zalo':'Chưa báo Zalo'}</small></div></div></div>
         <div class="lab">Email nhận</div><div class="mails">${j.recipients.map(m=>`<span class="ro">${esc(m)}</span>`).join('')}</div>
-        <div class="sbox"><div class="k">${ic('user',16)}Tên người gửi</div><div class="v">${j.senderName?esc(j.senderName):'<em>Mặc định</em>'}</div><hr><div class="k">${ic('clock',16)}Đánh thức server</div><div class="v">${wakeText(j)}</div></div>
+        <div class="sbox"><div class="k">${ic('user',16)}Tên người gửi</div><div class="v">${j.senderName?esc(j.senderName):'<em>Mặc định</em>'}</div></div>
         <button type="button" class="btn" style="width:100%;margin-top:14px" data-act="dTest">${ic('send',20)}Gửi thử</button>
         <div class="sbox"><div class="k">${ic('mail',16)}Tiêu đề email</div><div class="v">${esc(j.subject)}</div><hr><div class="k">${ic('file',16)}Nội dung email</div><div class="v">${esc(j.content)}</div>
           ${usedVars(j).length?`<div class="vch">${usedVars(j).map(v=>`<span>{${v}}</span>`).join('')}</div>`:''}</div>`,foot});
@@ -735,7 +704,7 @@ function renderDrawer(){
     <div class="dsec">Giao diện</div>
     <button type="button" class="mi" data-act="theme" role="switch" aria-checked="${dark}">${ic(dark?'moon':'sun',22)}<span class="t"><b>${dark?'Chế độ tối':'Chế độ sáng'}</b><small>Bấm để đổi giao diện</small></span><span class="tg" aria-hidden="true" style="pointer-events:none;${dark?'background:var(--tg)':''}"></span></button>
     <div class="dsec">Cấu hình hệ thống</div>
-    ${mi('plug','Kết nối Brevo API',status.brevo?'Đã kết nối':'Chưa cấu hình (thiếu BREVO_API_KEY)','brevo')}${mi('zalo','Webhook Zalo',status.zaloToken?(status.zaloChat?'Đã cài chat id • Bấm để tra cứu':'Chưa có chat id • Bấm để tra cứu'):'Chưa cấu hình (thiếu ZALO_BOT_TOKEN)','zalo')}${mi('clock','Đánh thức server',wakeSummary(),'wake')}${mi('bell','Cài đặt thông báo','Email &amp; Zalo báo cáo','notif')}
+    ${mi('plug','Kết nối Brevo API',status.brevo?'Đã kết nối':'Chưa cấu hình (thiếu BREVO_API_KEY)','brevo')}${mi('zalo','Webhook Zalo',status.zaloToken?(status.zaloChat?'Đã cài chat id • Bấm để tra cứu':'Chưa có chat id • Bấm để tra cứu'):'Chưa cấu hình (thiếu ZALO_BOT_TOKEN)','zalo')}${mi('bell','Cài đặt thông báo','Email &amp; Zalo báo cáo','notif')}
     <div class="dsec">Hỗ trợ &amp; thông tin</div>
     ${mi('help','Hướng dẫn sử dụng','Biến ngày giờ, lịch gửi, thử lại','guide')}${mi('info','Về ứng dụng','Phiên bản '+esc(status.version||'1.0.0'),'about')}`;
   hydrate($('dBody'))}
@@ -766,7 +735,7 @@ const ACTS={
   hFilter:b=>{ui.hFilter=b.dataset.k;renderHistory()},
   logOpen:b=>openLog(+b.dataset.i),
   cPreview:()=>{try{showPreview(createForm.get())}catch(e){toast(e.message)}},
-  cSave:async b=>{try{const d=createForm.get();b.disabled=true;const sv=await api('/api/jobs','POST',d);toast(sv.wakeError?'Đã lưu, nhưng chưa đặt được lịch đánh thức: '+sv.wakeError:'Đã lưu lịch gửi');createForm.load({});await load();go('content')}catch(e){toast(e.message)}finally{b.disabled=false}},
+  cSave:async b=>{try{const d=createForm.get();b.disabled=true;const sv=await api('/api/jobs','POST',d);toast('Đã lưu lịch gửi');createForm.load({});await load();go('content')}catch(e){toast(e.message)}finally{b.disabled=false}},
   askYes:()=>askDone(true),askNo:()=>askDone(false),
   dTest:()=>{const j=jobs.find(x=>x._id===D1.id);if(!j)return;
     sheet(2,{label:'Gửi thử',head:'<div class="grow"><h2>Gửi thử</h2><p>Gửi mail thật bằng nội dung của lịch này</p></div>',
@@ -782,7 +751,7 @@ const ACTS={
   dCancel:()=>{D1.mode='view';renderDetail()},
   dPreview:()=>{const j=jobs.find(x=>x._id===D1.id);try{showPreview(D1.mode==='edit'?D1.form.get():j)}catch(e){toast(e.message)}},
   dSave:async b=>{if(D1.mode==='view'){D1.mode='edit';return renderDetail()}
-    try{const d=D1.form.get();b.disabled=true;const sv=await api('/api/jobs/'+D1.id,'PUT',d);toast(sv.wakeError?'Đã cập nhật, nhưng chưa đặt được lịch đánh thức: '+sv.wakeError:'Đã cập nhật');await load();D1.mode='view';renderDetail()}catch(e){toast(e.message);b.disabled=false}},
+    try{const d=D1.form.get();b.disabled=true;const sv=await api('/api/jobs/'+D1.id,'PUT',d);toast('Đã cập nhật');await load();D1.mode='view';renderDetail()}catch(e){toast(e.message);b.disabled=false}},
   calPrev:()=>{CAL.m--;if(CAL.m<0){CAL.m=11;CAL.y--}renderCal()},
   calNext:()=>{CAL.m++;if(CAL.m>11){CAL.m=0;CAL.y++}renderCal()},
   calDay:b=>{const d=+b.dataset.d;CAL.sel.has(d)?CAL.sel.delete(d):CAL.sel.add(d);renderCal()},
@@ -795,7 +764,7 @@ const ACTS={
   brevo:()=>toast(status.brevo?'Brevo đã được cấu hình trên máy chủ':'Chưa cấu hình BREVO_API_KEY và BREVO_SENDER_EMAIL trên Render'),
   notif:()=>toast(`Brevo: ${status.brevo?'sẵn sàng':'chưa cấu hình'} • Zalo: ${status.zaloToken&&status.zaloChat?'sẵn sàng':'chưa cấu hình'}`),
   about:()=>toast('Auto Mail • Phiên bản '+(status.version||'1.0.0')),
-  zalo:openZalo,guide:openGuide,zFind:b=>zFind(b),wake:openWake,wakeSync:b=>wakeSync(b),
+  zalo:openZalo,guide:openGuide,zFind:b=>zFind(b),
   copy:async b=>{try{await navigator.clipboard.writeText(b.dataset.v);toast('Đã sao chép chat id')}catch(_){toast('Hãy bấm giữ vào dãy số để sao chép')}},
   // trong danh sách nội dung
   open:b=>{const sw=b.closest('.sw');if(justDragged)return;if(sw._x)return setRow(sw,0);openDetail(sw.dataset.id)},
@@ -812,7 +781,6 @@ async function load(){
   [jobs,logs,status]=await Promise.all([api('/api/jobs'),api('/api/logs?limit=300'),api('/api/status')]);
   renderHome();renderContent();renderHistory();renderBell()}
 go(location.hash.slice(1),false);
-api('/api/wake').then(w=>{wakeInfo=w}).catch(()=>{});
 load().catch(e=>toast(e.message));
 setInterval(()=>{if(!document.hidden&&LAY[1].hidden&&LAY[2].hidden&&$('drawer').hidden&&!document.querySelector('#cList .sw')?._x&&$('p-create').hidden)load().catch(()=>{})},60000);
 </script>

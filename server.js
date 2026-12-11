@@ -6,7 +6,6 @@ const { Job, Log } = require('./lib/models');
 const { render } = require('./lib/template');
 const { zaloChats } = require('./lib/notify');
 const scheduler = require('./lib/scheduler');
-const wake = require('./lib/wake');
 
 const app = express();
 app.use(express.json({ limit: '200kb' }));
@@ -37,64 +36,12 @@ const wrap = (fn) => async (req, res) => {
 };
 const found = (doc) => { if (!doc) throw new Error('Không tìm thấy lịch gửi'); return doc; };
 
-// Đồng bộ lịch đánh thức trên cron-job.org cho 1 lịch gửi. Lỗi không làm hỏng việc lưu lịch: ghi vào wakeError để giao diện báo
-async function syncWake(doc) {
-  let wakeJobId = doc.wakeJobId;
-  let wakeAt = doc.wakeAt || '';
-  let wakeError = '';
-  try {
-    const r = await wake.syncJob(doc);
-    if (r) { wakeJobId = r.jobId; wakeAt = r.wakeAt; }
-  } catch (e) {
-    wakeError = e.message;
-    console.error('[wake]', e.message);
-  }
-  if (wakeJobId === doc.wakeJobId && wakeAt === (doc.wakeAt || '') && wakeError === (doc.wakeError || '')) return doc;
-  return (await Job.findByIdAndUpdate(doc._id, { wakeJobId, wakeAt, wakeError }, { new: true })) || doc;
-}
-
-// Khi server khởi động: chỉ đồng bộ lịch chưa có lịch đánh thức, đang lỗi hoặc lệch giờ (tiết kiệm giới hạn API của cron-job.org)
-async function autoSyncWake() {
-  if (!wake.status().configured) return;
-  await wake.syncKeepAlive();
-  let created = false;
-  for (const job of await Job.find()) {
-    const want = wake.wakeSchedule(job).wakeAt;
-    if (job.wakeJobId && !job.wakeError && job.wakeAt === want) continue;
-    if (created) await wake.sleep(1200);
-    created = !job.wakeJobId;
-    await syncWake(job);
-  }
-}
-
 app.get('/api/jobs', wrap(() => Job.find().sort({ createdAt: -1 })));
-app.post('/api/jobs', wrap(async (req) => syncWake(await Job.create(clean(req.body)))));
-app.put('/api/jobs/:id', wrap(async (req) => syncWake(found(await Job.findByIdAndUpdate(req.params.id, clean(req.body), { new: true })))));
+app.post('/api/jobs', wrap(async (req) => Job.create(clean(req.body))));
+app.put('/api/jobs/:id', wrap(async (req) => found(await Job.findByIdAndUpdate(req.params.id, clean(req.body), { new: true }))));
 app.delete('/api/jobs/:id', wrap(async (req) => {
-  const doc = await Job.findById(req.params.id);
-  let warn = '';
-  if (doc) {
-    try { await wake.removeJob(doc); } catch (e) { warn = `Đã xóa lịch gửi nhưng chưa xóa được lịch đánh thức trên cron-job.org (${e.message})`; console.error('[wake]', e.message); }
-    await Job.findByIdAndDelete(req.params.id);
-  }
-  return { ok: true, warn };
-}));
-
-// Trạng thái tính năng đánh thức + nút "Đồng bộ lại" (tạo/sửa lại toàn bộ lịch đánh thức)
-app.get('/api/wake', wrap(() => wake.status()));
-app.post('/api/wake/sync', wrap(async () => {
-  if (!wake.status().configured) throw new Error('Chưa cấu hình: cần CRONJOB_API_KEY trên Render (và RENDER_EXTERNAL_URL hoặc PUBLIC_URL)');
-  let ok = 0;
-  const errors = [];
-  await wake.syncKeepAlive();
-  let created = false;
-  for (const job of await Job.find()) {
-    if (created) await wake.sleep(1200); // cron-job.org: tạo mới tối đa 1 lệnh/giây
-    created = !job.wakeJobId;
-    const after = await syncWake(job);
-    if (after.wakeError) errors.push({ name: job.name, error: after.wakeError }); else ok++;
-  }
-  return { ok, failed: errors.length, errors };
+  await Job.findByIdAndDelete(req.params.id);
+  return { ok: true };
 }));
 app.post('/api/jobs/:id/run', wrap(async (req) => {
   const to = String(req.body?.to || '').trim();
@@ -122,5 +69,4 @@ app.get('/api/status', wrap(() => ({
   await mongoose.connect(process.env.MONGODB_URI);
   app.listen(process.env.PORT || 3000, () => console.log('Server chạy'));
   scheduler.start();
-  autoSyncWake().catch((e) => console.error('[wake]', e.message));
 })().catch((e) => { console.error(e.message); process.exit(1); });

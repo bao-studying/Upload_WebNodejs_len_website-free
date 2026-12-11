@@ -25,10 +25,6 @@ services:
         sync: false
       - key: BREVO_SENDER_NAME
         value: Auto Mail
-      - key: CRONJOB_API_KEY
-        sync: false
-      - key: WAKE_LEAD_MINUTES
-        value: "5"
       - key: ZALO_BOT_TOKEN
         sync: false
       - key: ZALO_CHAT_ID
