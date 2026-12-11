@@ -1,0 +1,33 @@
+name: Gửi mail theo lịch
+
+# Chạy scheduler trên GitHub Actions để mail đi đúng giờ kể cả khi server Render đang ngủ.
+# Cần đặt các Secrets trong Settings > Secrets and variables > Actions (xem README).
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: auto-mail-tick
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --omit=dev
+      - run: node scripts/tick.js
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          BREVO_SENDER_EMAIL: ${{ secrets.BREVO_SENDER_EMAIL }}
+          BREVO_SENDER_NAME: ${{ secrets.BREVO_SENDER_NAME }}
+          ZALO_BOT_TOKEN: ${{ secrets.ZALO_BOT_TOKEN }}
+          ZALO_CHAT_ID: ${{ secrets.ZALO_CHAT_ID }}
+          TZ_NAME: Asia/Ho_Chi_Minh

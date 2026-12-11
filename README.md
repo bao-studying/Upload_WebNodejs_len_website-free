@@ -55,3 +55,13 @@ Render free ngủ khi không có ai truy cập, nên đến giờ hẹn mà serv
 ## Cấu trúc repo
 - Thư mục gốc: hệ thống gửi mail tự động + báo cáo Zalo (Render chạy `npm start` → `server.js`).
 - `testwebsite/`: bản demo "Hello Heroku" cũ, giữ nguyên, không ảnh hưởng.
+
+## Gửi mail đúng giờ không cần server Render thức (GitHub Actions)
+Render free ngủ và cron-job.org không đánh thức được ổn định, nên repo có sẵn workflow `.github/workflows/tick.yml`: cứ 5 phút GitHub tự chạy `scripts/tick.js` (cùng logic scheduler: gửi theo lịch, gửi bù, thử lại, báo Zalo). Repo công khai thì Actions miễn phí.
+
+Cách bật:
+1. GitHub repo → **Settings → Secrets and variables → Actions → New repository secret**, tạo các secret (giá trị lấy từ Environment trên Render): `MONGODB_URI`, `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, và nếu dùng thì `BREVO_SENDER_NAME`, `ZALO_BOT_TOKEN`, `ZALO_CHAT_ID`.
+2. Tab **Actions** → chọn workflow "Gửi mail theo lịch" → **Run workflow** để chạy thử, xem log.
+3. MongoDB Atlas → Network Access phải cho phép `0.0.0.0/0` (giống khi dùng Render).
+
+Lưu ý: GitHub có thể trễ vài phút ở giờ cao điểm, lịch nằm trong cửa sổ gửi bù (`CATCHUP_MINUTES`, mặc định 120) vẫn được gửi; repo không có hoạt động 60 ngày thì GitHub tự tắt lịch chạy, vào tab Actions bật lại. Chạy cùng server Render không bị gửi trùng.
