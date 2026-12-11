@@ -40,16 +40,30 @@ const found = (doc) => { if (!doc) throw new Error('Không tìm thấy lịch g�
 // Đồng bộ lịch đánh thức trên cron-job.org cho 1 lịch gửi. Lỗi không làm hỏng việc lưu lịch: ghi vào wakeError để giao diện báo
 async function syncWake(doc) {
   let wakeJobId = doc.wakeJobId;
+  let wakeAt = doc.wakeAt || '';
   let wakeError = '';
   try {
     const r = await wake.syncJob(doc);
-    if (r) wakeJobId = r.jobId;
+    if (r) { wakeJobId = r.jobId; wakeAt = r.wakeAt; }
   } catch (e) {
     wakeError = e.message;
     console.error('[wake]', e.message);
   }
-  if (wakeJobId === doc.wakeJobId && wakeError === (doc.wakeError || '')) return doc;
-  return (await Job.findByIdAndUpdate(doc._id, { wakeJobId, wakeError }, { new: true })) || doc;
+  if (wakeJobId === doc.wakeJobId && wakeAt === (doc.wakeAt || '') && wakeError === (doc.wakeError || '')) return doc;
+  return (await Job.findByIdAndUpdate(doc._id, { wakeJobId, wakeAt, wakeError }, { new: true })) || doc;
+}
+
+// Khi server khởi động: chỉ đồng bộ lịch chưa có lịch đánh thức, đang lỗi hoặc lệch giờ (tiết kiệm giới hạn API của cron-job.org)
+async function autoSyncWake() {
+  if (!wake.status().configured) return;
+  let created = false;
+  for (const job of await Job.find()) {
+    const want = wake.wakeSchedule(job).wakeAt;
+    if (job.wakeJobId && !job.wakeError && job.wakeAt === want) continue;
+    if (created) await wake.sleep(1200);
+    created = !job.wakeJobId;
+    await syncWake(job);
+  }
 }
 
 app.get('/api/jobs', wrap(() => Job.find().sort({ createdAt: -1 })));
@@ -106,4 +120,5 @@ app.get('/api/status', wrap(() => ({
   await mongoose.connect(process.env.MONGODB_URI);
   app.listen(process.env.PORT || 3000, () => console.log('Server chạy'));
   scheduler.start();
+  autoSyncWake().catch((e) => console.error('[wake]', e.message));
 })().catch((e) => { console.error(e.message); process.exit(1); });
