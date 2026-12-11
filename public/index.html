@@ -646,19 +646,21 @@ function wakeState(j){
   return j.active?['ok','Đã đặt '+(j.wakeAt||wakeAtText(j))]:['off','Tạm tắt'];}
 function wakeSummary(){
   if(!wakeInfo.configured)return 'Chưa bật (thiếu CRONJOB_API_KEY)';
+  if(wakeInfo.keepAlive&&!wakeInfo.keepAlive.ok)return 'Chưa đặt được job giữ server thức • bấm để xem';
   const bad=jobs.filter(j=>j.wakeError||!j.wakeJobId).length;
   return bad?`${bad}/${jobs.length} lịch chưa ổn • bấm để xem`:`Đang hoạt động: ${jobs.length} lịch • gọi dậy trước ${wakeInfo.lead} phút`}
-function wakeList(){return jobs.length?jobs.map(j=>{const[c,t]=wakeState(j);return `<div class="lrow"><div><b>${esc(j.name)}</b><small>${j.wakeError?esc(j.wakeError):'Gửi lúc '+esc(j.time)}</small></div><span class="bd ${c}">${esc(t)}</span></div>`}).join(''):'<p class="empty">Chưa có lịch nào.</p>'}
+function keepLine(){const k=wakeInfo.keepAlive;if(!wakeInfo.configured)return '';return `<div class="lrow"><div><b>Giữ server thức</b><small>${k&&k.ok?'Gọi /health mỗi 10 phút':esc((k&&k.error)||'Chưa đồng bộ, bấm Đồng bộ lại')}</small></div><span class="bd ${k&&k.ok?'ok':'er'}">${k&&k.ok?'Đã đặt':'Lỗi'}</span></div>`}
+function wakeList(){return keepLine()+(jobs.length?jobs.map(j=>{const[c,t]=wakeState(j);return `<div class="lrow"><div><b>${esc(j.name)}</b><small>${j.wakeError?esc(j.wakeError):'Gửi lúc '+esc(j.time)}</small></div><span class="bd ${c}">${esc(t)}</span></div>`}).join(''):'<p class="empty">Chưa có lịch nào.</p>')}
 function openWake(){closeDrawer();
   sheet(2,{label:'Đánh thức server',head:'<div class="grow"><h2>Đánh thức server</h2><p>Qua cron-job.org</p></div>',
     body:`<p class="sub" style="margin:0 0 12px">${wakeInfo.configured
-      ?`Server tự được gọi dậy <b>${wakeInfo.lead} phút trước</b> giờ gửi của mỗi lịch. Thêm, sửa, xoá lịch sẽ tự cập nhật. Server khởi động cũng tự đồng bộ các lịch chưa ổn. Bấm nút dưới nếu cần tạo lại toàn bộ.`
+      ?`App tự tạo 1 job gọi server <b>mỗi 10 phút</b> để không bị ngủ, và mỗi lịch có thêm job gọi dậy <b>${wakeInfo.lead} phút trước</b> giờ gửi. Thêm, sửa, xoá lịch sẽ tự cập nhật. Server khởi động cũng tự đồng bộ các lịch chưa ổn. Bấm nút dưới nếu cần tạo lại toàn bộ.`
       :'Chưa bật. Trên Render đặt biến <b>CRONJOB_API_KEY</b> (lấy ở cron-job.org → Settings). Bật xong, mỗi lịch gửi sẽ tự có lịch đánh thức server trước giờ gửi.'}</p><div id="wOut"></div><div id="wList">${wakeList()}</div>`,
     foot:`<button type="button" class="btn p" data-act="wakeSync" ${wakeInfo.configured?'':'disabled'}>Đồng bộ lại</button>`})}
 async function wakeSync(b){b.disabled=true;b.textContent='Đang đồng bộ…';
   try{const r=await api('/api/wake/sync','POST');
     $('wOut').innerHTML=`<p class="empty">Xong: ${r.ok} lịch ổn${r.failed?`, ${r.failed} lỗi`:''}.</p>`+r.errors.map(x=>`<p class="empty">${esc(x.name)}: ${esc(x.error)}</p>`).join('');
-    await load();$('wList').innerHTML=wakeList()}
+    wakeInfo=await api('/api/wake');await load();$('wList').innerHTML=wakeList()}
   catch(e){$('wOut').innerHTML=`<p class="empty">${esc(e.message)}</p>`}
   b.disabled=!wakeInfo.configured;b.textContent='Đồng bộ lại'}
 

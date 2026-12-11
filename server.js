@@ -56,6 +56,7 @@ async function syncWake(doc) {
 // Khi server khởi động: chỉ đồng bộ lịch chưa có lịch đánh thức, đang lỗi hoặc lệch giờ (tiết kiệm giới hạn API của cron-job.org)
 async function autoSyncWake() {
   if (!wake.status().configured) return;
+  await wake.syncKeepAlive();
   let created = false;
   for (const job of await Job.find()) {
     const want = wake.wakeSchedule(job).wakeAt;
@@ -85,6 +86,7 @@ app.post('/api/wake/sync', wrap(async () => {
   if (!wake.status().configured) throw new Error('Chưa cấu hình: cần CRONJOB_API_KEY trên Render (và RENDER_EXTERNAL_URL hoặc PUBLIC_URL)');
   let ok = 0;
   const errors = [];
+  await wake.syncKeepAlive();
   let created = false;
   for (const job of await Job.find()) {
     if (created) await wake.sleep(1200); // cron-job.org: tạo mới tối đa 1 lệnh/giây
