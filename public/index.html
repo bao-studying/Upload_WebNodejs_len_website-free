@@ -250,7 +250,6 @@ input[type=time]::-webkit-calendar-picker-indicator{display:none}
 .prof .bs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .dsec{margin:16px 4px 4px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 .mi{display:flex;align-items:center;gap:12px;width:100%;padding:12px 4px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left}
-.mi>svg:first-child{color:var(--mute)}
 .mi .t{flex:1;min-width:0}.mi .t b{display:block;font-weight:600;font-size:15px}.mi .t small{color:var(--mute);font-size:13px}
 .mi>svg:last-child{color:var(--mute)}
 .dft{padding:12px 14px calc(14px + env(safe-area-inset-bottom));flex:none}
@@ -352,10 +351,10 @@ body{background-image:radial-gradient(900px 420px at 85% -80px,rgba(120,150,255,
 <main class="page" id="p-home">
   <h1 class="sec" style="margin-top:0">Báo cáo hôm nay</h1>
   <div class="grid">
-    <div class="stat"><i style="background:var(--tb)"><span data-ic="calendar" data-s="22"></span></i><b id="hJobs">–</b><span>Lịch đang bật</span></div>
-    <div class="stat"><i style="background:var(--tg)"><span data-ic="mail" data-s="22"></span></i><b id="hNeed">–</b><span>Email cần gửi đi</span></div>
-    <div class="stat"><i style="background:var(--to)"><span data-ic="send" data-s="22"></span></i><b id="hSent">–</b><span>Đã gửi hôm nay</span></div>
-    <div class="stat"><i style="background:var(--tt)"><span data-ic="zalo" data-s="22"></span></i><b id="hZalo">–</b><span>Báo cáo Zalo</span></div>
+    <div class="stat" style="border-left:4px solid var(--tb)"><b id="hJobs">–</b><span>Lịch đang bật</span></div>
+    <div class="stat" style="border-left:4px solid var(--tg)"><b id="hNeed">–</b><span>Email cần gửi đi</span></div>
+    <div class="stat" style="border-left:4px solid var(--to)"><b id="hSent">–</b><span>Đã gửi hôm nay</span></div>
+    <div class="stat" style="border-left:4px solid var(--tt)"><b id="hZalo">–</b><span>Báo cáo Zalo</span></div>
   </div>
   <section class="card">
     <h3>Lần gửi tiếp theo</h3>
@@ -373,7 +372,7 @@ body{background-image:radial-gradient(900px 420px at 85% -80px,rgba(120,150,255,
     <h1>Danh sách lịch gửi</h1>
     <div class="r"><span id="cCount">(0 lịch)</span><button type="button" class="sbtn" data-act="cSearch" aria-label="Tìm kiếm" aria-expanded="false"><span data-ic="search" data-s="22"></span></button></div>
   </div>
-  <div class="search" id="cSearchBox" hidden><span data-ic="search" data-s="18"></span><input type="search" id="cQ" placeholder="Tìm theo tên lịch hoặc email..." aria-label="Tìm kiếm lịch gửi"></div>
+  <div class="search" id="cSearchBox" hidden><input type="search" id="cQ" placeholder="Tìm theo tên lịch hoặc email..." aria-label="Tìm kiếm lịch gửi"></div>
   <div class="pills" id="cPills" role="group" aria-label="Lọc lịch gửi"></div>
   <div id="cList"></div>
 </main>
@@ -381,11 +380,11 @@ body{background-image:radial-gradient(900px 420px at 85% -80px,rgba(120,150,255,
 <!-- ===== Tạo mới ===== -->
 <main class="page" id="p-create" hidden>
   <h1>Tạo lịch gửi mới</h1>
-  <p class="sub">✨ Thiết lập thời gian gửi tự động và nội dung email</p>
+  <p class="sub">Thiết lập thời gian gửi tự động và nội dung email</p>
   <div id="formCreate"></div>
   <div class="actrow">
-    <div><button type="button" class="btn" data-act="cPreview"><span data-ic="eye" data-s="20"></span>Xem trước email<span data-ic="arrowR" data-s="18"></span></button><span class="tip"><span data-ic="info" data-s="13"></span>Hiện popup xem trước</span></div>
-    <div><button type="button" class="btn p" data-act="cSave"><span data-ic="send" data-s="20"></span>Lưu lịch gửi</button></div>
+    <div><button type="button" class="btn" data-act="cPreview">Xem trước email</button><span class="tip">Hiện popup xem trước</span></div>
+    <div><button type="button" class="btn p" data-act="cSave">Lưu lịch gửi</button></div>
   </div>
 </main>
 
@@ -405,7 +404,7 @@ body{background-image:radial-gradient(900px 420px at 85% -80px,rgba(120,150,255,
       <div><b id="sFail">0</b><span>Thất bại</span><em style="color:#E5484D"><i></i></em></div>
     </div>
   </section>
-  <div class="search"><span data-ic="search" data-s="18"></span><input type="search" id="hQ" placeholder="Tìm theo tên lịch hoặc email..." aria-label="Tìm trong lịch sử"></div>
+  <div class="search"><input type="search" id="hQ" placeholder="Tìm theo tên lịch hoặc email..." aria-label="Tìm trong lịch sử"></div>
   <div class="pills" id="hPills" role="group" aria-label="Lọc lịch sử"></div>
   <div id="hList"></div>
 </main>
@@ -432,7 +431,7 @@ body{background-image:radial-gradient(900px 420px at 85% -80px,rgba(120,150,255,
   <aside class="dpn" role="dialog" aria-modal="true" aria-label="Tài khoản" tabindex="-1">
     <div class="dhd"><button type="button" class="ib" data-act="closeDrawer" aria-label="Đóng"><span data-ic="x" data-s="24"></span></button><h2>Tài khoản</h2></div>
     <div class="dbd" id="dBody"></div>
-    <div class="dft"><button type="button" class="lg" data-act="logout"><span data-ic="logout" data-s="20"></span>Đăng xuất</button><p>Auto Mail • Gửi mail tự động</p></div>
+    <div class="dft"><button type="button" class="lg" data-act="logout">Đăng xuất</button><p>Auto Mail • Gửi mail tự động</p></div>
   </aside>
 </div>
 <div id="msg" role="status"></div>
@@ -628,25 +627,25 @@ function makeForm(root){
   function html(){
     const md=S.monthDays;
     return `<section class="fcard"><h3>1. Thông tin lịch gửi</h3>
-    <div class="fsec"><div class="fl"><span>📝 Tên lịch gửi</span><span class="tag">Nên đặt dễ nhớ</span></div>
+    <div class="fsec"><div class="fl"><span>Tên lịch gửi</span><span class="tag">Nên đặt dễ nhớ</span></div>
       <input class="ul" data-f="name" placeholder="Ví dụ: Nhắc báo cáo doanh thu hằng ngày" value="${esc(S.name)}" aria-label="Tên lịch gửi"></div>
-    <div class="fsec"><div class="fl"><span>✉️ Email nhận</span></div>
-      <div class="ewrap"><div class="erow"><button type="button" class="obtn" data-fa="add">${ic('plus',18)}Thêm email</button>
+    <div class="fsec"><div class="fl"><span>Email nhận</span></div>
+      <div class="ewrap"><div class="erow"><button type="button" class="obtn" data-fa="add">Thêm email</button>
         <button type="button" class="obtn grow" data-fa="list" aria-expanded="${S.openList}"><span>Danh sách nhận (${S.emails.length} email)</span><span style="display:inline-flex;transition:transform .2s;${S.openList?'transform:rotate(180deg)':''}">${ic('chevD',18)}</span></button></div>
       ${S.openList?`<div class="pop" role="dialog" aria-label="Email đã chọn"><h5>Đã chọn (${S.emails.length} email):</h5>${S.emails.length?`<ul>${S.emails.map((m,i)=>`<li><span>${esc(m)}</span><button type="button" data-fa="rm" data-i="${i}" aria-label="Bỏ ${esc(m)}">${ic('x',16,2.2)}</button></li>`).join('')}</ul>`:'<p class="empty" style="margin:0">Chưa chọn email nào.</p>'}</div>`:''}</div>
-      <div class="hint">Bấm "+ Thêm email" để nhập mới hoặc chọn nhanh từ danh sách mẫu</div></div>
-    <div class="fsec"><div class="fl"><span>👤 Tên người gửi</span><span class="tag">Không bắt buộc</span></div>
+      <div class="hint">Bấm "Thêm email" để nhập mới hoặc chọn nhanh từ danh sách mẫu</div></div>
+    <div class="fsec"><div class="fl"><span>Tên người gửi</span><span class="tag">Không bắt buộc</span></div>
       <input class="ul" data-f="senderName" maxlength="60" placeholder="Để trống = dùng tên mặc định" value="${esc(S.senderName)}" aria-label="Tên người gửi">
       <div class="hint">Tên hiện ở ô "From" trong hộp thư người nhận. Địa chỉ email gửi vẫn là địa chỉ đã cài trên server.</div></div></section>
     <section class="fcard"><h3>2. Thời gian gửi</h3>
     <div class="tbox"><div class="tr2"><div class="dp" role="group" aria-label="Gửi vào các thứ">${ORDER.map(d=>`<button type="button" data-fa="day" data-d="${d}" aria-pressed="${S.days.includes(d)}">${D[d]}</button>`).join('')}</div>
-        <label class="tpill"><span class="sr">Giờ gửi</span><input type="time" data-f="time" value="${esc(S.time)}">${ic('clock',18)}</label></div>
+        <label class="tpill"><span class="sr">Giờ gửi</span><input type="time" data-f="time" value="${esc(S.time)}"></label></div>
       ${md.length?`<div class="mnote"><span>Gửi ngày <b>${md.join(', ')}</b> hằng tháng</span><button type="button" data-fa="clearMonth">Bỏ chọn</button></div>`:''}
-      <button type="button" class="adv" data-fa="adv">${ic('gear',18)}<span>Nâng cao (Chọn theo ngày trong tháng)</span>${ic('arrowR',16)}</button></div></section>
+      <button type="button" class="adv" data-fa="adv"><span>Nâng cao (Chọn theo ngày trong tháng)</span></button></div></section>
     <section class="fcard"><h3>3. Nội dung email</h3><p class="cs">Tiêu đề, nội dung, ${PINS.length} ghim biến nhanh</p>
-      <div class="fl">📌 Tiêu đề email</div>
+      <div class="fl">Tiêu đề email</div>
       <input class="ul" data-f="subject" placeholder="Báo cáo ngày {Ngày gửi}" value="${esc(S.subject)}" aria-label="Tiêu đề email">
-      <div class="fl" style="margin-top:14px">📄 Nội dung email</div>
+      <div class="fl" style="margin-top:14px">Nội dung email</div>
       <textarea class="ul" data-f="content" rows="3" placeholder="Xin chào đội ngũ, đây là báo cáo ngày..." aria-label="Nội dung email">${esc(S.content)}</textarea>
       <div class="pinbar"><span style="flex:none">Chèn tự động:</span><div class="insch">${PINS.length?PINS.map(v=>`<button type="button" data-fa="ins" data-t="{${v}}">{${v}}</button>`).join(''):'<em>Chưa ghim biến nào</em>'}</div><button type="button" class="gearb" data-fa="pins" aria-label="Sửa ghim biến nhanh">${ic('gear',18)}</button></div></section>
     <section class="fcard"><h3>4. Tùy chọn</h3>
@@ -700,7 +699,7 @@ function renderCal(){
   sheet(2,{label:'Lịch gửi nâng cao',
     head:'<div class="grow"><h2>Lịch gửi nâng cao</h2><p>Chọn các ngày cụ thể trong tháng và đặt giờ gửi</p></div>',
     body:`<div class="cal"><div class="ch"><button type="button" data-act="calPrev" aria-label="Tháng trước">${ic('arrowL',20)}</button><span>Tháng ${m+1}, ${y}</span><button type="button" data-act="calNext" aria-label="Tháng sau">${ic('arrowR',20)}</button></div><div class="cg">${cells}</div></div>
-      <div class="gbox"><h4>Giờ gửi cho các ngày đã chọn</h4><label class="tp"><span style="white-space:nowrap">Đặt giờ gửi:</span><input type="time" id="calTime" value="${esc(time)}">${ic('clock',18)}</label>
+      <div class="gbox"><h4>Giờ gửi cho các ngày đã chọn</h4><label class="tp"><span style="white-space:nowrap">Đặt giờ gửi:</span><input type="time" id="calTime" value="${esc(time)}"></label>
         <div class="cch" id="calChips">${calChips()}</div><p class="hint">Gửi vào các ngày được chọn mỗi tháng lúc <b id="calT">${esc(time)}</b></p></div>`,
     foot:`<button type="button" class="btn p" data-act="calSave">Lưu ngày đã chọn</button><div class="r2"><button type="button" class="btn soft" data-act="calTimeF">Sửa thời gian</button><span>or</span><button type="button" class="btn" data-act="closeTop">Huỷ</button></div>`,col:true});
   $('calTime').addEventListener('input',e=>{CAL.time=e.target.value||CAL.time;$('calChips').innerHTML=calChips();$('calT').textContent=CAL.time})}
@@ -710,20 +709,20 @@ function renderCal(){
 function openDetail(id,edit=false){const j=jobs.find(x=>x._id===id);if(!j)return;D1={id,mode:edit?'edit':'view'};renderDetail()}
 function renderDetail(){
   const j=jobs.find(x=>x._id===D1.id);if(!j)return closeLayer(1);
-  const foot=`<button type="button" class="btn" data-act="dPreview">${ic('eye',20)}Xem trước email</button><button type="button" class="btn p" data-act="dSave">Cập nhật / Lưu chỉnh sửa</button>`;
+  const foot=`<button type="button" class="btn" data-act="dPreview">Xem trước email</button><button type="button" class="btn p" data-act="dSave">Cập nhật / Lưu chỉnh sửa</button>`;
   if(D1.mode==='view'){
     const n=vnNow(),created=j.createdAt?`Tạo lúc ${hmOf(j.createdAt)} • ${dmyOf(j.createdAt)}`:'';
     const zOn=status.zaloToken&&status.zaloChat;
     sheet(1,{label:'Chi tiết lịch gửi',
       head:`<div class="grow" style="display:flex;align-items:center;gap:10px"><h2>Chi tiết lịch gửi</h2><span class="bd ${j.active?'ok':'off'}">${j.active?'● Đang hoạt động':'Tạm tắt'}</span></div><button type="button" class="sm" data-act="dEdit">Sửa</button>`,
       body:`<div class="dcard"><div class="nm">${esc(j.name)}</div><div class="cr">${created}</div>
-        <div class="d3"><div><div class="t">${ic('clock',18)}${esc(j.time)}</div><small>${esc(rangeText(j))}</small></div>
-          <div><div class="t">${ic('users',18)}${num(j.recipients.length)}</div><small>người nhận</small></div>
-          <div><div class="t">${ic('send',18)}Qua Brevo</div><small>${zOn?'Báo cáo Zalo':'Chưa báo Zalo'}</small></div></div></div>
+        <div class="d3"><div><div class="t">${esc(j.time)}</div><small>${esc(rangeText(j))}</small></div>
+          <div><div class="t">${num(j.recipients.length)}</div><small>người nhận</small></div>
+          <div><div class="t">Qua Brevo</div><small>${zOn?'Báo cáo Zalo':'Chưa báo Zalo'}</small></div></div></div>
         <div class="lab">Email nhận</div><div class="mails">${j.recipients.map(m=>`<span class="ro">${esc(m)}</span>`).join('')}</div>
-        <div class="sbox"><div class="k">${ic('user',16)}Tên người gửi</div><div class="v">${j.senderName?esc(j.senderName):'<em>Mặc định</em>'}</div></div>
-        <button type="button" class="btn" style="width:100%;margin-top:14px" data-act="dTest">${ic('send',20)}Gửi thử</button>
-        <div class="sbox"><div class="k">${ic('mail',16)}Tiêu đề email</div><div class="v">${esc(j.subject)}</div><hr><div class="k">${ic('file',16)}Nội dung email</div><div class="v">${esc(j.content)}</div>
+        <div class="sbox"><div class="k">Tên người gửi</div><div class="v">${j.senderName?esc(j.senderName):'<em>Mặc định</em>'}</div></div>
+        <button type="button" class="btn" style="width:100%;margin-top:14px" data-act="dTest">Gửi thử</button>
+        <div class="sbox"><div class="k">Tiêu đề email</div><div class="v">${esc(j.subject)}</div><hr><div class="k">Nội dung email</div><div class="v">${esc(j.content)}</div>
           ${usedVars(j).length?`<div class="vch">${usedVars(j).map(v=>`<span>{${v}}</span>`).join('')}</div>`:''}</div>`,foot});
   }else{
     sheet(1,{label:'Chỉnh sửa lịch gửi',head:'<div class="grow"><h2>Chỉnh sửa lịch gửi</h2></div><button type="button" class="sm" data-act="dCancel">Hủy</button>',body:'<div id="dForm"></div>',foot});
@@ -768,7 +767,7 @@ function openLog(i){const l=logs[i];if(!l)return;const[c,t]=STAT[l.status]||['',
     foot:'<button type="button" class="btn p" data-act="closeTop">Đóng</button>'})}
 
 /* ============ Ngăn Tài khoản ============ */
-function mi(icn,t,sub,act){return `<button type="button" class="mi" data-act="${act}">${ic(icn,22)}<span class="t"><b>${t}</b><small>${sub}</small></span>${ic('chevR',18)}</button>`}
+function mi(icn,t,sub,act){return `<button type="button" class="mi" data-act="${act}"><span class="t"><b>${t}</b><small>${sub}</small></span>${ic('chevR',18)}</button>`}
 function renderDrawer(){
   const dark=document.documentElement.dataset.theme==='dark';
   $('dBody').innerHTML=`<div class="prof"><div class="av">${ic('user',28)}</div><div><b>Quản trị viên</b><small>Chưa bật đăng nhập</small><div class="bs"><span class="bd" style="background:var(--prisoft);color:var(--pri)">Quản trị viên</span><span class="bd wa">Múi giờ ${esc((status.tz||TZ).split('/').pop().replace(/_/g,' '))}</span></div></div></div>
@@ -816,10 +815,10 @@ function openAddEmail(form){EM={form,draft:form.S.emails.slice()};renderEM()}
 function renderEM(){
   sheet(2,{label:'Thêm email người nhận',head:`<div class="grow"><h2>Thêm email người nhận</h2></div><button type="button" class="ib" data-act="closeL2" aria-label="Đóng">${ic('x',22)}</button>`,
     body:`<div class="gsec"><b>Thêm thủ công</b><small>Nhập email người nhận (nhiều email cách nhau bằng dấu phẩy)</small>
-      <div class="emin"><input id="emIn" type="text" inputmode="email" autocomplete="off" autocapitalize="off" placeholder="nam@company.com" aria-label="Email thủ công"><button type="button" class="emplus" id="emAdd" data-act="emAdd" hidden>${ic('plus',16,2.6)}Thêm</button></div>
+      <div class="emin"><input id="emIn" type="text" inputmode="email" autocomplete="off" autocapitalize="off" placeholder="nam@company.com" aria-label="Email thủ công"><button type="button" class="emplus" id="emAdd" data-act="emAdd" hidden>Thêm</button></div>
       <p class="hint">Email chưa có trong danh sách, bấm (+) để thêm nhanh</p></div>
       <div class="gsec"><b>Danh sách sẵn có</b><small>Chọn nhanh từ danh sách email mẫu</small><div id="emList"></div></div>
-      <div class="gnote">💡 Quản lý danh sách email mẫu trong Cài đặt<button type="button" class="btn" data-act="emGoto">Đi đến danh sách ${ic('arrowR',16)}</button></div>`,
+      <div class="gnote">Quản lý danh sách email mẫu trong Cài đặt<button type="button" class="btn" data-act="emGoto">Đi đến danh sách</button></div>`,
     foot:`<button type="button" class="btn" data-act="closeL2">Hủy</button><button type="button" class="btn p" id="emOk" data-act="emOk">Xác nhận</button>`});
   emList()}
 function emAddNow(){if(!emValid())return;const have=new Set(EM.draft.map(lc));
@@ -831,9 +830,9 @@ async function ctReload(){try{contacts=await api('/api/contacts')}catch(e){toast
 function openContacts(from){CT={from,q:'',edit:null,del:null,busy:false};renderContacts()}
 function renderContacts(){
   sheet(2,{label:'Danh sách Email mẫu',head:`<button type="button" class="back" data-act="ctBack" aria-label="Quay lại">${ic('arrowL',22)}</button><div class="grow"><h2>Danh sách Email mẫu</h2><p>Quản lý các email thường xuyên sử dụng</p></div>`,
-    body:`<div class="ctbar"><label class="search"><span data-ic="search" data-s="18"></span><input type="search" id="ctQ" placeholder="Tìm kiếm email mẫu..." aria-label="Tìm email mẫu" value="${esc(CT.q)}"></label>
-      <button type="button" class="btn p" data-act="ctNew">${ic('plus',18)}Thêm email mẫu</button></div><div id="ctForm"></div><div id="ctList"></div>
-      <div class="tipb"><span>💡</span><span>Email lưu tại đây sẽ hiển thị trong danh sách chọn nhanh khi tạo lịch gửi mới.</span></div>`});
+    body:`<div class="ctbar"><label class="search"><input type="search" id="ctQ" placeholder="Tìm kiếm email mẫu..." aria-label="Tìm email mẫu" value="${esc(CT.q)}"></label>
+      <button type="button" class="btn p" data-act="ctNew">Thêm email mẫu</button></div><div id="ctForm"></div><div id="ctList"></div>
+      <div class="tipb"><span>Email lưu tại đây sẽ hiển thị trong danh sách chọn nhanh khi tạo lịch gửi mới.</span></div>`});
   ctDraw()}
 function ctDraw(){ctFormDraw();ctListDraw()}
 function ctFormDraw(){const f=$('ctForm');if(!f)return;
@@ -846,7 +845,7 @@ function ctListDraw(){const box=$('ctList');if(!box)return;const q=CT.q.trim().t
   const rows=contacts.filter(c=>!q||c.email.toLowerCase().includes(q)||(c.label||'').toLowerCase().includes(q));
   box.innerHTML=rows.length?rows.map(c=>CT.del===c._id
     ?`<div class="cti"><div class="cf">Xoá <b>${esc(c.email)}</b>?<button type="button" class="btn" data-act="ctDelNo">Không</button><button type="button" class="btn p" style="background:#DC3A3A;border-color:#DC3A3A;color:#fff" data-act="ctDelYes" data-id="${c._id}">Xoá</button></div></div>`
-    :`<div class="cti${c.active===false?' off':''}"><span class="ci">${ic('mail',20)}</span><div class="tx"><b>${esc(c.email)}</b><small>${esc(c.label||'Chưa có nhãn')}</small></div>
+    :`<div class="cti${c.active===false?' off':''}"><div class="tx"><b>${esc(c.email)}</b><small>${esc(c.label||'Chưa có nhãn')}</small></div>
       <button type="button" class="tg" role="switch" aria-checked="${c.active!==false}" aria-label="Bật/tắt ${esc(c.email)}" data-act="ctTog" data-id="${c._id}"></button>
       <button type="button" class="ib2" data-act="ctEdit" data-id="${c._id}" aria-label="Sửa ${esc(c.email)}">${ic('pencil',20)}Sửa</button>
       <button type="button" class="ib2 d" data-act="ctDel" data-id="${c._id}" aria-label="Xoá ${esc(c.email)}">${ic('trash',20)}Xoá</button></div>`).join('')
@@ -868,8 +867,8 @@ function openPins(){PM={draft:PINS.slice()};renderPins()}
 function renderPins(){const d=PM.draft,free=d.length<4;
   const slots=[0,1,2,3].map(i=>d[i]?`<div class="slot"><span>{${esc(d[i])}}</span><button type="button" data-act="pinRm" data-i="${i}" aria-label="Bỏ ghim ${esc(d[i])}">${ic('x',16,2.6)}</button></div>`:`<div class="slot empty">[ Trống - Nhấn ghim bên dưới ]</div>`).join('');
   sheet(2,{label:'Quản lý ghim biến nhanh',head:`<button type="button" class="back" data-act="closeL2" aria-label="Quay lại">${ic('arrowL',22)}</button><div class="grow"><h2>Quản lý ghim biến nhanh</h2><p>Tối đa 4 biến hiển thị nhanh khi soạn email</p></div><button type="button" class="ib" data-act="pinHelp" aria-label="Trợ giúp">${ic('help',22)}</button>`,
-    body:`<section class="fcard" style="margin-bottom:12px"><h3>📌 ${d.length} biến đã ghim hiển thị nhanh</h3><div class="slots">${slots}</div><p class="hint" style="margin:0">Bấm ✕ để bỏ ghim. Khi có ô trống, chọn biến bên dưới để ghim vào.</p></section>
-      <section class="fcard"><h3>📋 Tất cả biến có sẵn</h3>${VARS.map(v=>{const on=d.includes(v);return `<div class="vrow"><div class="v"><code>{${esc(v)}}</code> <small>• Ví dụ: ${esc(varEx(v))}</small></div>${on?'<span class="pb done">Đã ghim</span>':free?`<button type="button" class="pb" data-act="pinAdd" data-v="${esc(v)}">${ic('pin',15)}Ghim nhanh</button>`:''}</div>`}).join('')}</section>`,
+    body:`<section class="fcard" style="margin-bottom:12px"><h3>${d.length} biến đã ghim hiển thị nhanh</h3><div class="slots">${slots}</div><p class="hint" style="margin:0">Bấm ✕ để bỏ ghim. Khi có ô trống, chọn biến bên dưới để ghim vào.</p></section>
+      <section class="fcard"><h3>Tất cả biến có sẵn</h3>${VARS.map(v=>{const on=d.includes(v);return `<div class="vrow"><div class="v"><code>{${esc(v)}}</code> <small>• Ví dụ: ${esc(varEx(v))}</small></div>${on?'<span class="pb done">Đã ghim</span>':free?`<button type="button" class="pb" data-act="pinAdd" data-v="${esc(v)}">Ghim nhanh</button>`:''}</div>`}).join('')}</section>`,
     foot:`<button type="button" class="btn p" data-act="pinOk">Xác nhận &amp; Lưu ghim</button><button type="button" class="btn" data-act="closeL2">Hủy</button>`})}
 
 /* ============ Bộ điều phối sự kiện ============ */
@@ -885,7 +884,7 @@ const ACTS={
   askYes:()=>askDone(true),askNo:()=>askDone(false),
   dTest:()=>{const j=jobs.find(x=>x._id===D1.id);if(!j)return;
     sheet(2,{label:'Gửi thử',head:'<div class="grow"><h2>Gửi thử</h2><p>Gửi mail thật bằng nội dung của lịch này</p></div>',
-      body:`<div class="fl" style="margin-top:6px">✉️ Gửi tới</div><input class="ul" id="tTo" type="email" inputmode="email" placeholder="Để trống = gửi cho cả ${j.recipients.length} người nhận" aria-label="Email nhận thử"><p class="hint">Nhập 1 email của bạn để thử riêng trước khi gửi cho mọi người. Lần thử không tính là lần gửi theo lịch và không tự thử lại.</p><div id="tOut"></div>`,
+      body:`<div class="fl" style="margin-top:6px">Gửi tới</div><input class="ul" id="tTo" type="email" inputmode="email" placeholder="Để trống = gửi cho cả ${j.recipients.length} người nhận" aria-label="Email nhận thử"><p class="hint">Nhập 1 email của bạn để thử riêng trước khi gửi cho mọi người. Lần thử không tính là lần gửi theo lịch và không tự thử lại.</p><div id="tOut"></div>`,
       foot:'<button type="button" class="btn" data-act="closeTop">Huỷ</button><button type="button" class="btn p" data-act="tGo">Gửi thử ngay</button>'})},
   tGo:async b=>{const j=jobs.find(x=>x._id===D1.id),to=$('tTo').value.trim();
     if(to&&!EMAIL.test(to))return toast('Email không hợp lệ');
