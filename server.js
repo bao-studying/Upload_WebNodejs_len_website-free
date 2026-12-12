@@ -50,12 +50,12 @@ const cleanContact = (b = {}) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Email không hợp lệ');
   return { email, label: String(b.label || '').trim().slice(0, 60), active: b.active !== false };
 };
-const dupMsg = (e) => { throw e.code === 11000 ? new Error('Email này đã có trong danh sách mẫu') : e; };
+const dupMsg = (e) => { throw e.code === 11000 ? new Error('Email này đã có trong danh sách') : e; };
 app.get('/api/contacts', wrap(() => Contact.find().sort({ createdAt: 1 })));
 app.post('/api/contacts', wrap(async (req) => Contact.create(cleanContact(req.body)).catch(dupMsg)));
 app.put('/api/contacts/:id', wrap(async (req) => {
   const d = await Contact.findByIdAndUpdate(req.params.id, cleanContact(req.body), { new: true }).catch(dupMsg);
-  if (!d) throw new Error('Không tìm thấy email mẫu');
+  if (!d) throw new Error('Không tìm thấy email');
   return d;
 }));
 app.delete('/api/contacts/:id', wrap(async (req) => { await Contact.findByIdAndDelete(req.params.id); return { ok: true }; }));

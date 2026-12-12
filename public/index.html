@@ -182,7 +182,7 @@ input[type=time]::-webkit-calendar-picker-indicator{display:none}
 
 /* ===== Popup (bottom sheet) – nằm giữa thanh trên và thanh dưới, khung luôn cố định ===== */
 .layer{position:fixed;left:0;right:0;top:0;bottom:var(--nh);display:flex;align-items:flex-end;justify-content:center}
-#L1{z-index:35}#L2{z-index:37}
+#L1{z-index:35}#L2{z-index:37}body.dr #L2{z-index:55;bottom:0}
 .scrim{position:absolute;inset:0;background:var(--scrim);animation:fadeIn .2s}
 .sheet{position:relative;width:100%;max-width:520px;max-height:calc(100% - 28px);display:flex;flex-direction:column;background:var(--card);border-radius:22px 22px 0 0;box-shadow:var(--shadow2);animation:up .26s cubic-bezier(.2,.8,.2,1);outline:none}
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
@@ -251,7 +251,7 @@ input[type=time]::-webkit-calendar-picker-indicator{display:none}
 .dsec{margin:16px 4px 4px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 .mi{display:flex;align-items:center;gap:12px;width:100%;padding:12px 4px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left}
 .mi .t{flex:1;min-width:0}.mi .t b{display:block;font-weight:600;font-size:15px}.mi .t small{color:var(--mute);font-size:13px}
-.mi>svg:last-child{color:var(--mute)}
+.mi>svg:first-child,.mi>svg:last-child{color:var(--mute)}
 .dft{padding:12px 14px calc(14px + env(safe-area-inset-bottom));flex:none}
 .lg{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--er-bg);background:var(--er-bg);color:var(--er-fg);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
 .dft p{margin:10px 0 0;text-align:center;font-size:12px;color:var(--mute)}
@@ -351,10 +351,10 @@ body{background-image:radial-gradient(900px 420px at 85% -80px,rgba(120,150,255,
 <main class="page" id="p-home">
   <h1 class="sec" style="margin-top:0">Báo cáo hôm nay</h1>
   <div class="grid">
-    <div class="stat" style="border-left:4px solid var(--tb)"><b id="hJobs">–</b><span>Lịch đang bật</span></div>
-    <div class="stat" style="border-left:4px solid var(--tg)"><b id="hNeed">–</b><span>Email cần gửi đi</span></div>
-    <div class="stat" style="border-left:4px solid var(--to)"><b id="hSent">–</b><span>Đã gửi hôm nay</span></div>
-    <div class="stat" style="border-left:4px solid var(--tt)"><b id="hZalo">–</b><span>Báo cáo Zalo</span></div>
+    <div class="stat"><i style="background:var(--tb)"><span data-ic="calendar" data-s="22"></span></i><b id="hJobs">–</b><span>Lịch đang bật</span></div>
+    <div class="stat"><i style="background:var(--tg)"><span data-ic="mail" data-s="22"></span></i><b id="hNeed">–</b><span>Email cần gửi đi</span></div>
+    <div class="stat"><i style="background:var(--to)"><span data-ic="send" data-s="22"></span></i><b id="hSent">–</b><span>Đã gửi hôm nay</span></div>
+    <div class="stat"><i style="background:var(--tt)"><span data-ic="zalo" data-s="22"></span></i><b id="hZalo">–</b><span>Báo cáo Zalo</span></div>
   </div>
   <section class="card">
     <h3>Lần gửi tiếp theo</h3>
@@ -372,7 +372,7 @@ body{background-image:radial-gradient(900px 420px at 85% -80px,rgba(120,150,255,
     <h1>Danh sách lịch gửi</h1>
     <div class="r"><span id="cCount">(0 lịch)</span><button type="button" class="sbtn" data-act="cSearch" aria-label="Tìm kiếm" aria-expanded="false"><span data-ic="search" data-s="22"></span></button></div>
   </div>
-  <div class="search" id="cSearchBox" hidden><input type="search" id="cQ" placeholder="Tìm theo tên lịch hoặc email..." aria-label="Tìm kiếm lịch gửi"></div>
+  <div class="search" id="cSearchBox" hidden><span data-ic="search" data-s="18"></span><input type="search" id="cQ" placeholder="Tìm theo tên lịch hoặc email..." aria-label="Tìm kiếm lịch gửi"></div>
   <div class="pills" id="cPills" role="group" aria-label="Lọc lịch gửi"></div>
   <div id="cList"></div>
 </main>
@@ -404,7 +404,7 @@ body{background-image:radial-gradient(900px 420px at 85% -80px,rgba(120,150,255,
       <div><b id="sFail">0</b><span>Thất bại</span><em style="color:#E5484D"><i></i></em></div>
     </div>
   </section>
-  <div class="search"><input type="search" id="hQ" placeholder="Tìm theo tên lịch hoặc email..." aria-label="Tìm trong lịch sử"></div>
+  <div class="search"><span data-ic="search" data-s="18"></span><input type="search" id="hQ" placeholder="Tìm theo tên lịch hoặc email..." aria-label="Tìm trong lịch sử"></div>
   <div class="pills" id="hPills" role="group" aria-label="Lọc lịch sử"></div>
   <div id="hList"></div>
 </main>
@@ -544,9 +544,9 @@ function closeLayer(n){const L=LAY[n];if(L.hidden)return;L.hidden=true;if(n===2&
   if(LAY[1].hidden&&LAY[2].hidden&&$('drawer').hidden)document.body.classList.remove('lock');
   if(n===1)D1=null;if(n===2)CAL=null;
   if(LAY[2].hidden&&LAY[1].hidden&&lastFocus&&document.contains(lastFocus))try{lastFocus.focus()}catch(_){}}
-function closeTop(){if(!$('drawer').hidden)return closeDrawer();if(!LAY[2].hidden)return closeLayer(2);closeLayer(1)}
-function openDrawer(){renderDrawer();$('drawer').hidden=false;document.body.classList.add('lock');$('drawer').querySelector('.dpn').focus()}
-function closeDrawer(){$('drawer').hidden=true;if(LAY[1].hidden&&LAY[2].hidden)document.body.classList.remove('lock')}
+function closeTop(){if(!LAY[2].hidden)return closeLayer(2);if(!$('drawer').hidden)return closeDrawer();closeLayer(1)}
+function openDrawer(){renderDrawer();$('drawer').hidden=false;document.body.classList.add('dr');document.body.classList.add('lock');$('drawer').querySelector('.dpn').focus()}
+function closeDrawer(){$('drawer').hidden=true;document.body.classList.remove('dr');if(LAY[1].hidden&&LAY[2].hidden)document.body.classList.remove('lock')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTop()});
 
 /* ============ Tab ============ */
@@ -633,13 +633,13 @@ function makeForm(root){
       <div class="ewrap"><div class="erow"><button type="button" class="obtn" data-fa="add">Thêm email</button>
         <button type="button" class="obtn grow" data-fa="list" aria-expanded="${S.openList}"><span>Danh sách nhận (${S.emails.length} email)</span><span style="display:inline-flex;transition:transform .2s;${S.openList?'transform:rotate(180deg)':''}">${ic('chevD',18)}</span></button></div>
       ${S.openList?`<div class="pop" role="dialog" aria-label="Email đã chọn"><h5>Đã chọn (${S.emails.length} email):</h5>${S.emails.length?`<ul>${S.emails.map((m,i)=>`<li><span>${esc(m)}</span><button type="button" data-fa="rm" data-i="${i}" aria-label="Bỏ ${esc(m)}">${ic('x',16,2.2)}</button></li>`).join('')}</ul>`:'<p class="empty" style="margin:0">Chưa chọn email nào.</p>'}</div>`:''}</div>
-      <div class="hint">Bấm "Thêm email" để nhập mới hoặc chọn nhanh từ danh sách mẫu</div></div>
+      <div class="hint">Bấm "Thêm email" để nhập mới hoặc chọn nhanh từ danh sách email</div></div>
     <div class="fsec"><div class="fl"><span>Tên người gửi</span><span class="tag">Không bắt buộc</span></div>
       <input class="ul" data-f="senderName" maxlength="60" placeholder="Để trống = dùng tên mặc định" value="${esc(S.senderName)}" aria-label="Tên người gửi">
       <div class="hint">Tên hiện ở ô "From" trong hộp thư người nhận. Địa chỉ email gửi vẫn là địa chỉ đã cài trên server.</div></div></section>
     <section class="fcard"><h3>2. Thời gian gửi</h3>
     <div class="tbox"><div class="tr2"><div class="dp" role="group" aria-label="Gửi vào các thứ">${ORDER.map(d=>`<button type="button" data-fa="day" data-d="${d}" aria-pressed="${S.days.includes(d)}">${D[d]}</button>`).join('')}</div>
-        <label class="tpill"><span class="sr">Giờ gửi</span><input type="time" data-f="time" value="${esc(S.time)}"></label></div>
+        <label class="tpill"><span class="sr">Giờ gửi</span><input type="time" data-f="time" value="${esc(S.time)}">${ic('clock',18)}</label></div>
       ${md.length?`<div class="mnote"><span>Gửi ngày <b>${md.join(', ')}</b> hằng tháng</span><button type="button" data-fa="clearMonth">Bỏ chọn</button></div>`:''}
       <button type="button" class="adv" data-fa="adv"><span>Nâng cao (Chọn theo ngày trong tháng)</span></button></div></section>
     <section class="fcard"><h3>3. Nội dung email</h3><p class="cs">Tiêu đề, nội dung, ${PINS.length} ghim biến nhanh</p>
@@ -699,7 +699,7 @@ function renderCal(){
   sheet(2,{label:'Lịch gửi nâng cao',
     head:'<div class="grow"><h2>Lịch gửi nâng cao</h2><p>Chọn các ngày cụ thể trong tháng và đặt giờ gửi</p></div>',
     body:`<div class="cal"><div class="ch"><button type="button" data-act="calPrev" aria-label="Tháng trước">${ic('arrowL',20)}</button><span>Tháng ${m+1}, ${y}</span><button type="button" data-act="calNext" aria-label="Tháng sau">${ic('arrowR',20)}</button></div><div class="cg">${cells}</div></div>
-      <div class="gbox"><h4>Giờ gửi cho các ngày đã chọn</h4><label class="tp"><span style="white-space:nowrap">Đặt giờ gửi:</span><input type="time" id="calTime" value="${esc(time)}"></label>
+      <div class="gbox"><h4>Giờ gửi cho các ngày đã chọn</h4><label class="tp"><span style="white-space:nowrap">Đặt giờ gửi:</span><input type="time" id="calTime" value="${esc(time)}">${ic('clock',18)}</label>
         <div class="cch" id="calChips">${calChips()}</div><p class="hint">Gửi vào các ngày được chọn mỗi tháng lúc <b id="calT">${esc(time)}</b></p></div>`,
     foot:`<button type="button" class="btn p" data-act="calSave">Lưu ngày đã chọn</button><div class="r2"><button type="button" class="btn soft" data-act="calTimeF">Sửa thời gian</button><span>or</span><button type="button" class="btn" data-act="closeTop">Huỷ</button></div>`,col:true});
   $('calTime').addEventListener('input',e=>{CAL.time=e.target.value||CAL.time;$('calChips').innerHTML=calChips();$('calT').textContent=CAL.time})}
@@ -767,7 +767,7 @@ function openLog(i){const l=logs[i];if(!l)return;const[c,t]=STAT[l.status]||['',
     foot:'<button type="button" class="btn p" data-act="closeTop">Đóng</button>'})}
 
 /* ============ Ngăn Tài khoản ============ */
-function mi(icn,t,sub,act){return `<button type="button" class="mi" data-act="${act}"><span class="t"><b>${t}</b><small>${sub}</small></span>${ic('chevR',18)}</button>`}
+function mi(icn,t,sub,act){return `<button type="button" class="mi" data-act="${act}">${ic(icn,22)}<span class="t"><b>${t}</b><small>${sub}</small></span>${ic('chevR',18)}</button>`}
 function renderDrawer(){
   const dark=document.documentElement.dataset.theme==='dark';
   $('dBody').innerHTML=`<div class="prof"><div class="av">${ic('user',28)}</div><div><b>Quản trị viên</b><small>Chưa bật đăng nhập</small><div class="bs"><span class="bd" style="background:var(--prisoft);color:var(--pri)">Quản trị viên</span><span class="bd wa">Múi giờ ${esc((status.tz||TZ).split('/').pop().replace(/_/g,' '))}</span></div></div></div>
@@ -776,12 +776,12 @@ function renderDrawer(){
     <div class="dsec">Giao diện</div>
     <button type="button" class="mi" data-act="theme" role="switch" aria-checked="${dark}">${ic(dark?'moon':'sun',22)}<span class="t"><b>${dark?'Chế độ tối':'Chế độ sáng'}</b><small>Bấm để đổi giao diện</small></span><span class="tg" aria-hidden="true" style="pointer-events:none;${dark?'background:var(--tg)':''}"></span></button>
     <div class="dsec">Cấu hình hệ thống</div>
-    ${mi('mail','Danh sách email mẫu',contacts.length?contacts.length+' email • chọn nhanh khi tạo lịch':'Chưa có email mẫu','contacts')}
+    ${mi('mail','Danh sách email',contacts.length?contacts.length+' email • chọn nhanh khi tạo lịch':'Chưa có email nào','contacts')}
     ${mi('plug','Kết nối Brevo API',status.brevo?'Đã kết nối':'Chưa cấu hình (thiếu BREVO_API_KEY)','brevo')}${mi('zalo','Webhook Zalo',status.zaloToken?(status.zaloChat?'Đã cài chat id • Bấm để tra cứu':'Chưa có chat id • Bấm để tra cứu'):'Chưa cấu hình (thiếu ZALO_BOT_TOKEN)','zalo')}${mi('bell','Cài đặt thông báo','Email &amp; Zalo báo cáo','notif')}
     <div class="dsec">Hỗ trợ &amp; thông tin</div>
     ${mi('help','Hướng dẫn sử dụng','Biến ngày giờ, lịch gửi, thử lại','guide')}${mi('info','Về ứng dụng','Phiên bản '+esc(status.version||'1.0.0'),'about')}`;
   hydrate($('dBody'))}
-function openZalo(){closeDrawer();
+function openZalo(){
   sheet(2,{label:'Tra cứu chat id Zalo',head:'<div class="grow"><h2>Webhook Zalo</h2><p>Tra cứu chat id để báo cáo</p></div>',
     body:`<ol class="steps"><li>Mở Zalo, nhắn "hi" cho bot (hoặc nhắn trong nhóm có bot).</li><li>Bấm <b>Tìm chat id</b> bên dưới.</li><li>Chép <b>chat id</b> và dán vào biến <b>ZALO_CHAT_ID</b> trên Render.</li></ol><div id="zOut"></div>`,
     foot:'<button type="button" class="btn p" data-act="zFind">Tìm chat id</button>'})}
@@ -790,7 +790,7 @@ async function zFind(b){b.disabled=true;b.textContent='Đang tìm…';
     $('zOut').innerHTML=r.chats.length?r.chats.map(c=>`<div class="chat"><div><b>${esc(c.name||'(không rõ tên)')} ${c.type?`<span class="bd off">${esc(c.type)}</span>`:''}</b><code>${esc(c.chat_id)}</code></div><button type="button" class="sm" data-act="copy" data-v="${esc(c.chat_id)}">Sao chép</button></div>`).join(''):`<p class="empty">${esc(r.note||'Chưa thấy cuộc trò chuyện nào.')}</p>`}
   catch(e){$('zOut').innerHTML=`<p class="empty">${esc(e.message)}</p>`}
   b.disabled=false;b.textContent='Tìm chat id'}
-function openGuide(){closeDrawer();
+function openGuide(){
   sheet(2,{label:'Hướng dẫn sử dụng',head:'<div class="grow"><h2>Hướng dẫn sử dụng</h2></div>',
     body:`<div class="kv"><div class="k">Tạo lịch</div><div class="v">Vào tab Tạo mới, nhập tên, email nhận, chọn thứ và giờ gửi, soạn tiêu đề &amp; nội dung rồi bấm Lưu lịch gửi.</div></div>
       <div class="kv"><div class="k">Biến ngày giờ</div><div class="v">Bấm các nút {Ngày gửi} {Thứ} {Giờ}… để chèn. Khi gửi, tự đổi thành ngày giờ thật. {Ngày mai}, {Hôm qua} cho ngày kế bên.</div></div>
@@ -800,7 +800,7 @@ function openGuide(){closeDrawer();
     foot:'<button type="button" class="btn p" data-act="closeTop">Đóng</button>'})}
 
 
-/* ============ Email mẫu: popup thêm / chọn nhanh ============ */
+/* ============ Email: popup thêm / chọn nhanh ============ */
 const lc=e=>String(e).toLowerCase();
 const parseEm=raw=>String(raw||'').split(/[,;\s]+/).filter(Boolean);
 function emValid(){const parts=parseEm($('emIn')?.value);return parts.length>0&&parts.every(e=>EMAIL.test(e))&&parts.some(e=>!EM.draft.some(x=>lc(x)===lc(e)))}
@@ -810,51 +810,51 @@ function emList(){
   const rows=act.map(c=>({e:c.email,l:c.label})).concat(EM.draft.filter(e=>!known.has(lc(e))).map(e=>({e,l:'Thêm thủ công'})));
   $('emList').innerHTML=rows.length?rows.map(r=>{const on=EM.draft.some(x=>lc(x)===lc(r.e));
     return `<button type="button" class="crow" role="checkbox" aria-checked="${on}" data-act="emTog" data-e="${esc(r.e)}"><span class="cb">${ic('check',15,3)}</span><span class="t">${esc(r.e)}${r.l?` <small>• ${esc(r.l)}</small>`:''}</span></button>`}).join('')
-    :'<p class="empty">Chưa có email mẫu. Thêm ở Cài đặt bên dưới.</p>';emFoot()}
+    :'<p class="empty">Chưa có email nào. Thêm ở Cài đặt bên dưới.</p>';emFoot()}
 function openAddEmail(form){EM={form,draft:form.S.emails.slice()};renderEM()}
 function renderEM(){
   sheet(2,{label:'Thêm email người nhận',head:`<div class="grow"><h2>Thêm email người nhận</h2></div><button type="button" class="ib" data-act="closeL2" aria-label="Đóng">${ic('x',22)}</button>`,
     body:`<div class="gsec"><b>Thêm thủ công</b><small>Nhập email người nhận (nhiều email cách nhau bằng dấu phẩy)</small>
       <div class="emin"><input id="emIn" type="text" inputmode="email" autocomplete="off" autocapitalize="off" placeholder="nam@company.com" aria-label="Email thủ công"><button type="button" class="emplus" id="emAdd" data-act="emAdd" hidden>Thêm</button></div>
       <p class="hint">Email chưa có trong danh sách, bấm (+) để thêm nhanh</p></div>
-      <div class="gsec"><b>Danh sách sẵn có</b><small>Chọn nhanh từ danh sách email mẫu</small><div id="emList"></div></div>
-      <div class="gnote">Quản lý danh sách email mẫu trong Cài đặt<button type="button" class="btn" data-act="emGoto">Đi đến danh sách</button></div>`,
+      <div class="gsec"><b>Danh sách sẵn có</b><small>Chọn nhanh từ danh sách email</small><div id="emList"></div></div>
+      <div class="gnote">Quản lý danh sách email trong Cài đặt<button type="button" class="btn" data-act="emGoto">Đi đến danh sách</button></div>`,
     foot:`<button type="button" class="btn" data-act="closeL2">Hủy</button><button type="button" class="btn p" id="emOk" data-act="emOk">Xác nhận</button>`});
   emList()}
 function emAddNow(){if(!emValid())return;const have=new Set(EM.draft.map(lc));
   parseEm($('emIn').value).forEach(e=>{if(!have.has(lc(e))){EM.draft.push(e);have.add(lc(e))}});
   $('emIn').value='';$('emAdd').hidden=true;emList();$('emIn').focus()}
 
-/* ============ Trang quản lý Email mẫu ============ */
+/* ============ Trang quản lý Email ============ */
 async function ctReload(){try{contacts=await api('/api/contacts')}catch(e){toast(e.message)}}
 function openContacts(from){CT={from,q:'',edit:null,del:null,busy:false};renderContacts()}
 function renderContacts(){
-  sheet(2,{label:'Danh sách Email mẫu',head:`<button type="button" class="back" data-act="ctBack" aria-label="Quay lại">${ic('arrowL',22)}</button><div class="grow"><h2>Danh sách Email mẫu</h2><p>Quản lý các email thường xuyên sử dụng</p></div>`,
-    body:`<div class="ctbar"><label class="search"><input type="search" id="ctQ" placeholder="Tìm kiếm email mẫu..." aria-label="Tìm email mẫu" value="${esc(CT.q)}"></label>
-      <button type="button" class="btn p" data-act="ctNew">Thêm email mẫu</button></div><div id="ctForm"></div><div id="ctList"></div>
+  sheet(2,{label:'Danh sách Email',head:`<button type="button" class="back" data-act="ctBack" aria-label="Quay lại">${ic('arrowL',22)}</button><div class="grow"><h2>Danh sách Email</h2><p>Quản lý các email thường xuyên sử dụng</p></div>`,
+    body:`<div class="ctbar"><label class="search"><span data-ic="search" data-s="18"></span><input type="search" id="ctQ" placeholder="Tìm kiếm email..." aria-label="Tìm email" value="${esc(CT.q)}"></label>
+      <button type="button" class="btn p" data-act="ctNew">Thêm email</button></div><div id="ctForm"></div><div id="ctList"></div>
       <div class="tipb"><span>Email lưu tại đây sẽ hiển thị trong danh sách chọn nhanh khi tạo lịch gửi mới.</span></div>`});
   ctDraw()}
 function ctDraw(){ctFormDraw();ctListDraw()}
 function ctFormDraw(){const f=$('ctForm');if(!f)return;
   if(CT.edit===null){f.innerHTML='';return}
   const c=contacts.find(x=>x._id===CT.edit);
-  f.innerHTML=`<div class="cti ed"><input id="ctE" type="email" inputmode="email" autocomplete="off" placeholder="Email, ví dụ nam@company.com" value="${esc(c?c.email:'')}" aria-label="Email mẫu"><input id="ctL" maxlength="60" placeholder="Nhãn / chức danh (không bắt buộc)" value="${esc(c?c.label:'')}" aria-label="Nhãn">
-    <div class="r"><button type="button" class="btn" data-act="ctCancel">Hủy</button><button type="button" class="btn p" data-act="ctSave">${c?'Lưu thay đổi':'Thêm vào danh sách'}</button></div></div>`;
+  f.innerHTML=`<div class="cti ed"><input id="ctE" type="email" inputmode="email" autocomplete="off" placeholder="Email, ví dụ nam@company.com" value="${esc(c?c.email:'')}" aria-label="Email">${c?`<input id="ctL" maxlength="60" placeholder="Nhãn / chức danh (không bắt buộc)" value="${esc(c?c.label:'')}" aria-label="Nhãn">`:''}
+    <div class="r"><button type="button" class="btn" data-act="ctCancel">Hủy</button><button type="button" class="btn p" data-act="ctSave">${c?'Lưu thay đổi':'Thêm'}</button></div></div>`;
   hydrate(f);$('ctE').focus()}
 function ctListDraw(){const box=$('ctList');if(!box)return;const q=CT.q.trim().toLowerCase();
   const rows=contacts.filter(c=>!q||c.email.toLowerCase().includes(q)||(c.label||'').toLowerCase().includes(q));
   box.innerHTML=rows.length?rows.map(c=>CT.del===c._id
     ?`<div class="cti"><div class="cf">Xoá <b>${esc(c.email)}</b>?<button type="button" class="btn" data-act="ctDelNo">Không</button><button type="button" class="btn p" style="background:#DC3A3A;border-color:#DC3A3A;color:#fff" data-act="ctDelYes" data-id="${c._id}">Xoá</button></div></div>`
-    :`<div class="cti${c.active===false?' off':''}"><div class="tx"><b>${esc(c.email)}</b><small>${esc(c.label||'Chưa có nhãn')}</small></div>
+    :`<div class="cti${c.active===false?' off':''}"><span class="ci">${ic('mail',20)}</span><div class="tx"><b>${esc(c.email)}</b><small>${esc(c.label||'Chưa có nhãn')}</small></div>
       <button type="button" class="tg" role="switch" aria-checked="${c.active!==false}" aria-label="Bật/tắt ${esc(c.email)}" data-act="ctTog" data-id="${c._id}"></button>
       <button type="button" class="ib2" data-act="ctEdit" data-id="${c._id}" aria-label="Sửa ${esc(c.email)}">${ic('pencil',20)}Sửa</button>
       <button type="button" class="ib2 d" data-act="ctDel" data-id="${c._id}" aria-label="Xoá ${esc(c.email)}">${ic('trash',20)}Xoá</button></div>`).join('')
-    :`<p class="empty">${contacts.length?'Không tìm thấy email nào.':'Chưa có email mẫu nào. Bấm "Thêm email mẫu" để tạo.'}</p>`;hydrate(box)}
-async function ctSave(b){const email=$('ctE').value.trim(),label=$('ctL').value.trim();
+    :`<p class="empty">${contacts.length?'Không tìm thấy email nào.':'Chưa có email nào. Bấm "Thêm email" để tạo.'}</p>`;hydrate(box)}
+async function ctSave(b){const email=$('ctE').value.trim(),label=$('ctL')?$('ctL').value.trim():'';
   if(!EMAIL.test(email))return toast('Email không hợp lệ');
   const c=contacts.find(x=>x._id===CT.edit);b.disabled=true;
   try{if(c)await api('/api/contacts/'+c._id,'PUT',{email,label,active:c.active!==false});else await api('/api/contacts','POST',{email,label,active:true});
-    await ctReload();CT.edit=null;ctDraw();toast(c?'Đã cập nhật':'Đã thêm email mẫu')}catch(e){toast(e.message);b.disabled=false}}
+    await ctReload();CT.edit=null;ctDraw();toast(c?'Đã cập nhật':'Đã thêm email')}catch(e){toast(e.message);b.disabled=false}}
 async function ctToggle(id){const c=contacts.find(x=>x._id===id);if(!c)return;const v=c.active===false;c.active=v;ctListDraw();
   try{await api('/api/contacts/'+id,'PUT',{email:c.email,label:c.label,active:v})}catch(e){c.active=!v;ctListDraw();toast(e.message)}}
 async function ctDelete(id){try{await api('/api/contacts/'+id,'DELETE');contacts=contacts.filter(x=>x._id!==id);CT.del=null;ctListDraw();toast('Đã xoá')}catch(e){toast(e.message)}}
@@ -909,7 +909,7 @@ const ACTS={
   brevo:()=>toast(status.brevo?'Brevo đã được cấu hình trên máy chủ':'Chưa cấu hình BREVO_API_KEY và BREVO_SENDER_EMAIL trên Render'),
   notif:()=>toast(`Brevo: ${status.brevo?'sẵn sàng':'chưa cấu hình'} • Zalo: ${status.zaloToken&&status.zaloChat?'sẵn sàng':'chưa cấu hình'}`),
   about:()=>toast('Auto Mail • Phiên bản '+(status.version||'1.0.0')),
-  contacts:()=>{closeDrawer();openContacts('menu')},
+  contacts:()=>openContacts('menu'),
   emTog:b=>{const e=b.dataset.e,i=EM.draft.findIndex(x=>lc(x)===lc(e));if(i>=0)EM.draft.splice(i,1);else EM.draft.push(e);emList()},
   emAdd:emAddNow,
   emOk:()=>{EM.form.S.emails=EM.draft.slice();EM.form.render();closeLayer(2);toast(`Đã chọn ${EM.draft.length} email`)},
