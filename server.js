@@ -2,7 +2,7 @@ require('dotenv').config();
 const path = require('path');
 const express = require('express');
 const mongoose = require('mongoose');
-const { Job, Log } = require('./lib/models');
+const { Job, Log, Contact } = require('./lib/models');
 const { render } = require('./lib/template');
 const { zaloChats } = require('./lib/notify');
 const scheduler = require('./lib/scheduler');
@@ -43,6 +43,22 @@ app.delete('/api/jobs/:id', wrap(async (req) => {
   await Job.findByIdAndDelete(req.params.id);
   return { ok: true };
 }));
+
+// Email mẫu (danh sách người nhận hay dùng)
+const cleanContact = (b = {}) => {
+  const email = String(b.email || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Email không hợp lệ');
+  return { email, label: String(b.label || '').trim().slice(0, 60), active: b.active !== false };
+};
+const dupMsg = (e) => { throw e.code === 11000 ? new Error('Email này đã có trong danh sách mẫu') : e; };
+app.get('/api/contacts', wrap(() => Contact.find().sort({ createdAt: 1 })));
+app.post('/api/contacts', wrap(async (req) => Contact.create(cleanContact(req.body)).catch(dupMsg)));
+app.put('/api/contacts/:id', wrap(async (req) => {
+  const d = await Contact.findByIdAndUpdate(req.params.id, cleanContact(req.body), { new: true }).catch(dupMsg);
+  if (!d) throw new Error('Không tìm thấy email mẫu');
+  return d;
+}));
+app.delete('/api/contacts/:id', wrap(async (req) => { await Contact.findByIdAndDelete(req.params.id); return { ok: true }; }));
 app.post('/api/jobs/:id/run', wrap(async (req) => {
   const to = String(req.body?.to || '').trim();
   if (to && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) throw Object.assign(new Error('Email không hợp lệ'), { status: 400 });

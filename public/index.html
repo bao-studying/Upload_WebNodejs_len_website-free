@@ -262,6 +262,73 @@ input[type=time]::-webkit-calendar-picker-indicator{display:none}
 
 #msg{position:fixed;left:50%;top:calc(var(--hh) + 10px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;display:none;max-width:90%;z-index:60;box-shadow:var(--shadow);text-align:center;font-size:14px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== Kính lỏng (Liquid Glass) ===== */
+:root,[data-theme=light]{--g-bg:linear-gradient(160deg,rgba(255,255,255,.78),rgba(244,248,255,.58));--g-line:rgba(255,255,255,.85);--g-sh:0 10px 34px rgba(47,107,234,.14),0 2px 8px rgba(16,24,40,.06),inset 0 1px 0 rgba(255,255,255,.9);--g-in:rgba(255,255,255,.6);--g-tint:rgba(47,107,234,.07);--g-pop:rgba(255,255,255,.94)}
+[data-theme=dark]{--g-bg:linear-gradient(160deg,rgba(32,44,64,.78),rgba(20,29,45,.6));--g-line:rgba(255,255,255,.12);--g-sh:0 10px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1);--g-in:rgba(255,255,255,.06);--g-tint:rgba(108,155,255,.1);--g-pop:rgba(26,36,54,.95)}
+body{background-image:radial-gradient(900px 420px at 85% -80px,rgba(120,150,255,.20),transparent 70%),radial-gradient(700px 380px at -10% 35%,rgba(160,120,255,.12),transparent 70%);background-attachment:fixed}
+.fcard,.pop,#L2 .sheet{background:var(--g-bg);border:1px solid var(--g-line);box-shadow:var(--g-sh);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7)}
+.fcard{border-radius:22px;padding:14px 16px;margin-bottom:12px}
+.fcard:first-child{position:relative;z-index:3}
+.fcard>h3{margin:0 0 6px;font-size:16px;font-weight:700}
+.fcard>.cs{margin:-2px 0 8px;color:var(--mute);font-size:13.5px}
+.fcard .fsec{border-top:0;padding:8px 0}
+.fcard .tbox{margin:2px 0 0;background:var(--g-tint);border-color:var(--g-line);border-radius:16px}
+#L2 .sheet{border-radius:28px 28px 0 0;border-bottom:0}
+#L2 .sf{background:transparent;border-top:1px solid var(--g-line)}
+.ewrap{position:relative}
+.erow{flex-wrap:nowrap}
+.erow .obtn{border-radius:99px;background:var(--g-in);white-space:nowrap}
+.erow .obtn.grow{flex:1 1 auto;min-width:0;justify-content:space-between}
+.erow .obtn.grow>span:first-child{overflow:hidden;text-overflow:ellipsis}
+.pop{background:var(--g-pop);position:absolute;right:0;top:calc(100% + 10px);width:min(310px,100%);z-index:6;border-radius:18px;padding:12px 14px;animation:fadeIn .15s}
+.pop:before{content:"";position:absolute;top:-7px;right:34px;width:12px;height:12px;background:inherit;border-left:1px solid var(--g-line);border-top:1px solid var(--g-line);transform:rotate(45deg);border-radius:3px 0 0 0}
+.pop h5{margin:0 0 6px;font-size:14px;font-weight:700}
+.pop ul{list-style:none;margin:0;padding:0;max-height:210px;overflow-y:auto;overscroll-behavior:contain}
+.pop li{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px}
+.pop li span{flex:1;min-width:0;overflow-wrap:anywhere}
+.pop li button{width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:var(--mute);display:flex;align-items:center;justify-content:center}
+.pop li:before{content:"•";color:var(--mute)}
+.pinbar{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--mute)}
+.pinbar .insch{flex:1;min-width:0}
+.gearb{flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:var(--g-in);display:flex;align-items:center;justify-content:center;color:var(--pri)}
+.gsec{margin:2px 0 14px}.gsec>b{display:block;font-size:16px}.gsec>small{display:block;color:var(--mute);font-size:13px;margin-bottom:8px}
+.emin{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 14px;border:1.5px solid var(--line);border-radius:99px;background:var(--g-in)}
+.emin input{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:9px 0;font-size:15px}
+.emplus{flex:none;display:flex;align-items:center;gap:4px;border:0;border-radius:99px;min-height:38px;padding:4px 14px 4px 10px;background:var(--ok-bg);color:var(--ok-fg);font-weight:700}
+.crow{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 2px;border:0;background:transparent;text-align:left;font-size:15px}
+.crow .t{flex:1;min-width:0;overflow-wrap:anywhere}.crow .t small{color:var(--mute);font-size:14px}
+.cb{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--track);display:flex;align-items:center;justify-content:center;color:transparent}
+.crow[aria-checked=true] .cb{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
+.gnote{margin-top:6px;padding:12px;border-radius:16px;background:var(--g-tint);border:1px solid var(--g-line);font-size:13.5px;color:var(--mute);text-align:center}
+.gnote .btn{margin-top:8px;min-height:42px;width:100%;background:var(--g-in);font-size:14px}
+.sh .back{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--pri);display:flex;align-items:center;justify-content:center;margin-left:-8px}
+.ctbar{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.ctbar .search{flex:1;min-width:0;margin:0;border-radius:99px;background:var(--g-in)}
+.ctbar .btn.p{flex:none;min-height:46px;border-radius:99px;padding:8px 14px;font-size:14px}
+.cti{display:flex;align-items:center;gap:8px;padding:10px 12px;margin-bottom:10px;border-radius:18px;background:var(--g-in);border:1px solid var(--g-line);box-shadow:var(--shadow)}
+.cti .ci{flex:none;width:34px;height:34px;border-radius:50%;background:var(--prisoft);color:var(--mute);display:flex;align-items:center;justify-content:center}
+.cti .tx{flex:1;min-width:0}.cti .tx b{display:block;font-weight:600;font-size:13.5px;overflow-wrap:anywhere;line-height:1.3}.cti .tx small{color:var(--mute);font-size:13px}
+.cti.off .tx{opacity:.55}
+.cti .tg{width:42px;height:25px}.cti .tg:after{top:2.5px;left:2.5px;width:20px;height:20px}.cti .tg[aria-checked=true]:after{left:19.5px}
+.cti .ib2{flex:none;width:36px;display:flex;flex-direction:column;align-items:center;gap:0;border:0;background:transparent;color:var(--mute);font-size:12px;padding:2px 0}
+.cti .ib2.d{color:#DC3A3A}
+.cti.ed{flex-direction:column;align-items:stretch}
+.cti.ed input{width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--g-in);padding:10px 12px;min-height:44px;margin-bottom:8px}
+.cti.ed .r{display:flex;gap:8px}.cti.ed .r .btn{flex:1;min-height:42px}
+.cti .cf{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}
+.cti .cf .btn{display:inline-flex;min-height:38px;padding:4px 12px;margin-left:6px;font-size:13.5px}
+.tipb{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:12px;border-radius:16px;background:var(--g-tint);border:1px solid var(--g-line);font-size:13.5px;color:var(--mute)}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.slot{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:46px;padding:6px 8px 6px 12px;border-radius:14px;background:var(--g-in);border:1px solid var(--line);font-weight:600;font-size:14.5px}
+.slot.empty{border-style:dashed;color:var(--mute);font-weight:500;font-size:12.5px;line-height:1.25;justify-content:center;text-align:center}
+.slot button{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:#E5484D;color:#fff;display:flex;align-items:center;justify-content:center}
+.vrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.vrow:last-child{border-bottom:0}
+.vrow .v{flex:1;min-width:0}.vrow code{display:inline-block;background:var(--soft);border-radius:8px;padding:2px 8px;font:inherit;font-weight:600}
+.vrow .v small{color:var(--mute);font-size:13px}
+.pb{flex:none;display:flex;align-items:center;gap:6px;min-height:34px;padding:4px 12px;border-radius:99px;border:1px solid var(--prisoft-line);background:var(--prisoft);color:var(--pri);font-size:13px;font-weight:600}
+.pb.done{background:var(--soft);border-color:var(--line);color:var(--mute);font-weight:500}
 </style>
 </head>
 <body>
@@ -423,7 +490,10 @@ const VARS=['Ngày gửi','Thứ','Giờ','Ngày giờ','Tháng','Năm','Hôm qu
 const EN2VI={datetime:'Ngày giờ',date:'Ngày gửi','date+1':'Ngày mai','date-1':'Hôm qua',day:'Ngày',weekday:'Thứ',time:'Giờ',month:'Tháng',year:'Năm'};
 const TZ='Asia/Ho_Chi_Minh';
 const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-let jobs=[],logs=[],status={},D1=null,CAL=null,lastFocus=null;
+let jobs=[],logs=[],status={},contacts=[],D1=null,CAL=null,lastFocus=null,EM=null,CT=null,PM=null;
+const PIN_DEF=['Ngày gửi','Thứ','Giờ','Ngày giờ'];
+let PINS=(()=>{try{const a=JSON.parse(localStorage.getItem('am_pins'));if(Array.isArray(a))return a.filter((v,i)=>VARS.includes(v)&&a.indexOf(v)===i).slice(0,4)}catch(_){}return PIN_DEF.slice()})();
+const savePins=()=>{try{localStorage.setItem('am_pins',JSON.stringify(PINS))}catch(_){}};
 const ui={filter:'all',q:'',hFilter:'all',hRange:'month',hq:''};
 
 let toastT;function toast(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>m.style.display='none',3200)}
@@ -557,29 +627,30 @@ function makeForm(root){
   const f={S};
   function html(){
     const md=S.monthDays;
-    return `<div class="fsec"><div class="fl"><span>📝 Tên lịch gửi</span><span class="tag">Nên đặt dễ nhớ</span></div>
+    return `<section class="fcard"><h3>1. Thông tin lịch gửi</h3>
+    <div class="fsec"><div class="fl"><span>📝 Tên lịch gửi</span><span class="tag">Nên đặt dễ nhớ</span></div>
       <input class="ul" data-f="name" placeholder="Ví dụ: Nhắc báo cáo doanh thu hằng ngày" value="${esc(S.name)}" aria-label="Tên lịch gửi"></div>
-    <div class="fsec"><div class="fl"><span>✉️ Email người nhận</span></div>
-      <div class="erow"><button type="button" class="obtn" data-fa="add" aria-expanded="${S.openAdd}">${ic('plus',18)}Thêm email</button>
-        <button type="button" class="obtn grow" data-fa="list" aria-expanded="${S.openList}"><span>Xem danh sách email (${S.emails.length} người nhận)</span><span style="display:inline-flex;transition:transform .2s;${S.openList?'transform:rotate(180deg)':''}">${ic('chevD',18)}</span></button></div>
-      ${S.openAdd?`<div class="addrow"><input data-f="newEmail" type="text" inputmode="email" placeholder="a@gmail.com, b@gmail.com" value="${esc(S.pending)}" aria-label="Email mới"><button type="button" class="btn p" style="min-height:44px" data-fa="addok">Thêm</button></div>`:''}
-      ${S.openList?(S.emails.length?`<div class="mails">${S.emails.map((m,i)=>`<span>${esc(m)}<button type="button" data-fa="rm" data-i="${i}" aria-label="Xoá ${esc(m)}">${ic('x',14,2.4)}</button></span>`).join('')}</div>`:'<p class="empty">Chưa có email nào.</p>'):''}
-      <div class="hint">Bấm "+ Thêm email" để nhập email mới hoặc xem danh sách người nhận</div></div>
+    <div class="fsec"><div class="fl"><span>✉️ Email nhận</span></div>
+      <div class="ewrap"><div class="erow"><button type="button" class="obtn" data-fa="add">${ic('plus',18)}Thêm email</button>
+        <button type="button" class="obtn grow" data-fa="list" aria-expanded="${S.openList}"><span>Danh sách nhận (${S.emails.length} email)</span><span style="display:inline-flex;transition:transform .2s;${S.openList?'transform:rotate(180deg)':''}">${ic('chevD',18)}</span></button></div>
+      ${S.openList?`<div class="pop" role="dialog" aria-label="Email đã chọn"><h5>Đã chọn (${S.emails.length} email):</h5>${S.emails.length?`<ul>${S.emails.map((m,i)=>`<li><span>${esc(m)}</span><button type="button" data-fa="rm" data-i="${i}" aria-label="Bỏ ${esc(m)}">${ic('x',16,2.2)}</button></li>`).join('')}</ul>`:'<p class="empty" style="margin:0">Chưa chọn email nào.</p>'}</div>`:''}</div>
+      <div class="hint">Bấm "+ Thêm email" để nhập mới hoặc chọn nhanh từ danh sách mẫu</div></div>
     <div class="fsec"><div class="fl"><span>👤 Tên người gửi</span><span class="tag">Không bắt buộc</span></div>
       <input class="ul" data-f="senderName" maxlength="60" placeholder="Để trống = dùng tên mặc định" value="${esc(S.senderName)}" aria-label="Tên người gửi">
-      <div class="hint">Tên hiện ở ô "From" trong hộp thư người nhận. Địa chỉ email gửi vẫn là địa chỉ đã cài trên server.</div></div>
-    <div class="tbox"><div class="fl">⏰ Thời gian &amp; Giờ gửi</div>
-      <div class="tr2"><div class="dp" role="group" aria-label="Gửi vào các thứ">${ORDER.map(d=>`<button type="button" data-fa="day" data-d="${d}" aria-pressed="${S.days.includes(d)}">${D[d]}</button>`).join('')}</div>
+      <div class="hint">Tên hiện ở ô "From" trong hộp thư người nhận. Địa chỉ email gửi vẫn là địa chỉ đã cài trên server.</div></div></section>
+    <section class="fcard"><h3>2. Thời gian gửi</h3>
+    <div class="tbox"><div class="tr2"><div class="dp" role="group" aria-label="Gửi vào các thứ">${ORDER.map(d=>`<button type="button" data-fa="day" data-d="${d}" aria-pressed="${S.days.includes(d)}">${D[d]}</button>`).join('')}</div>
         <label class="tpill"><span class="sr">Giờ gửi</span><input type="time" data-f="time" value="${esc(S.time)}">${ic('clock',18)}</label></div>
       ${md.length?`<div class="mnote"><span>Gửi ngày <b>${md.join(', ')}</b> hằng tháng</span><button type="button" data-fa="clearMonth">Bỏ chọn</button></div>`:''}
-      <button type="button" class="adv" data-fa="adv">${ic('gear',18)}<span>Nâng cao (Chọn theo ngày trong tháng)</span>${ic('arrowR',16)}</button></div>
-    <div class="fsec" style="border-top:0;padding-top:4px"><div class="fl" style="font-size:17px;margin-bottom:10px">Tiêu đề email &amp; Nội dung</div>
+      <button type="button" class="adv" data-fa="adv">${ic('gear',18)}<span>Nâng cao (Chọn theo ngày trong tháng)</span>${ic('arrowR',16)}</button></div></section>
+    <section class="fcard"><h3>3. Nội dung email</h3><p class="cs">Tiêu đề, nội dung, ${PINS.length} ghim biến nhanh</p>
       <div class="fl">📌 Tiêu đề email</div>
       <input class="ul" data-f="subject" placeholder="Báo cáo ngày {Ngày gửi}" value="${esc(S.subject)}" aria-label="Tiêu đề email">
       <div class="fl" style="margin-top:14px">📄 Nội dung email</div>
       <textarea class="ul" data-f="content" rows="3" placeholder="Xin chào đội ngũ, đây là báo cáo ngày..." aria-label="Nội dung email">${esc(S.content)}</textarea>
-      <div class="ins"><span>Chèn tự động:</span><div class="insch">${VARS.map(v=>`<button type="button" data-fa="ins" data-t="{${v}}">{${v}}</button>`).join('')}</div></div></div>
-    <div class="fsec"><div class="togrow"><b>Đang bật lịch</b><small>Hệ thống sẽ chạy đúng lịch</small><button type="button" class="tg" role="switch" aria-checked="${S.active}" data-fa="active" aria-label="Đang bật lịch"></button></div></div>`}
+      <div class="pinbar"><span style="flex:none">Chèn tự động:</span><div class="insch">${PINS.length?PINS.map(v=>`<button type="button" data-fa="ins" data-t="{${v}}">{${v}}</button>`).join(''):'<em>Chưa ghim biến nào</em>'}</div><button type="button" class="gearb" data-fa="pins" aria-label="Sửa ghim biến nhanh">${ic('gear',18)}</button></div></section>
+    <section class="fcard"><h3>4. Tùy chọn</h3>
+    <div class="togrow"><b>Đang bật lịch</b><small>Hệ thống sẽ chạy đúng lịch</small><button type="button" class="tg" role="switch" aria-checked="${S.active}" data-fa="active" aria-label="Đang bật lịch"></button></div></section>`}
   function render(focusSel){root.innerHTML=html();if(focusSel){const el=root.querySelector(focusSel);if(el)el.focus()}}
   function addEmails(raw){const parts=raw.split(/[,;\s]+/).filter(Boolean);const bad=parts.find(e=>!EMAIL.test(e));
     if(bad){toast('Email không hợp lệ: '+bad);return false}
@@ -591,14 +662,16 @@ function makeForm(root){
   root.addEventListener('click',e=>{const b=e.target.closest('[data-fa]');if(!b||!root.contains(b))return;const a=b.dataset.fa;
     if(a==='day'){const d=+b.dataset.d;if(S.monthDays.length){S.monthDays=[];S.days=[]}S.days=S.days.includes(d)?S.days.filter(x=>x!==d):S.days.concat(d);render()}
     else if(a==='list'){S.openList=!S.openList;render()}
-    else if(a==='add'){S.openAdd=!S.openAdd;render(S.openAdd?'[data-f=newEmail]':'')}
-    else if(a==='addok'){if(S.pending.trim()){if(addEmails(S.pending)){S.pending='';S.openList=true}}render('[data-f=newEmail]')}
+    else if(a==='add'){S.openList=false;render();openAddEmail(f)}
+    else if(a==='pins')openPins();
     else if(a==='rm'){S.emails.splice(+b.dataset.i,1);render()}
     else if(a==='ins'){const el=root.querySelector(`[data-f=${S.focus}]`),s=el.selectionStart??el.value.length,en=el.selectionEnd??s;
       el.setRangeText(b.dataset.t,s,en,'end');S[S.focus]=el.value;el.focus()}
     else if(a==='active'){S.active=!S.active;render()}
     else if(a==='clearMonth'){S.monthDays=[];S.days=[1,2,3,4,5];render()}
     else if(a==='adv')openAdvanced(f)});
+  document.addEventListener('click',function out(e){if(!root.isConnected){document.removeEventListener('click',out);return}
+    if(S.openList&&document.contains(e.target)&&!e.target.closest('.ewrap')){S.openList=false;render()}});
   f.render=render;
   f.load=o=>{Object.assign(S,{name:'',senderName:'',emails:[],days:[1,2,3,4,5],monthDays:[],time:'08:00',subject:'',content:'',active:true,openList:false,openAdd:false,pending:'',focus:'content'},o);render()};
   f.get=()=>{if(S.pending.trim()){if(!addEmails(S.pending))throw new Error('Email không hợp lệ');S.pending=''}
@@ -704,6 +777,7 @@ function renderDrawer(){
     <div class="dsec">Giao diện</div>
     <button type="button" class="mi" data-act="theme" role="switch" aria-checked="${dark}">${ic(dark?'moon':'sun',22)}<span class="t"><b>${dark?'Chế độ tối':'Chế độ sáng'}</b><small>Bấm để đổi giao diện</small></span><span class="tg" aria-hidden="true" style="pointer-events:none;${dark?'background:var(--tg)':''}"></span></button>
     <div class="dsec">Cấu hình hệ thống</div>
+    ${mi('mail','Danh sách email mẫu',contacts.length?contacts.length+' email • chọn nhanh khi tạo lịch':'Chưa có email mẫu','contacts')}
     ${mi('plug','Kết nối Brevo API',status.brevo?'Đã kết nối':'Chưa cấu hình (thiếu BREVO_API_KEY)','brevo')}${mi('zalo','Webhook Zalo',status.zaloToken?(status.zaloChat?'Đã cài chat id • Bấm để tra cứu':'Chưa có chat id • Bấm để tra cứu'):'Chưa cấu hình (thiếu ZALO_BOT_TOKEN)','zalo')}${mi('bell','Cài đặt thông báo','Email &amp; Zalo báo cáo','notif')}
     <div class="dsec">Hỗ trợ &amp; thông tin</div>
     ${mi('help','Hướng dẫn sử dụng','Biến ngày giờ, lịch gửi, thử lại','guide')}${mi('info','Về ứng dụng','Phiên bản '+esc(status.version||'1.0.0'),'about')}`;
@@ -725,6 +799,78 @@ function openGuide(){closeDrawer();
       <div class="kv"><div class="k">Vuốt để sửa / xoá</div><div class="v">Ở tab Nội dung, vuốt dòng sang trái để hiện Sửa và Xoá, hoặc bấm vào dòng để xem chi tiết.</div></div>
       <div class="kv"><div class="k">Gửi lỗi</div><div class="v">Hệ thống tự thử lại những người chưa nhận được, rồi báo kết quả qua Zalo.</div></div>`,
     foot:'<button type="button" class="btn p" data-act="closeTop">Đóng</button>'})}
+
+
+/* ============ Email mẫu: popup thêm / chọn nhanh ============ */
+const lc=e=>String(e).toLowerCase();
+const parseEm=raw=>String(raw||'').split(/[,;\s]+/).filter(Boolean);
+function emValid(){const parts=parseEm($('emIn')?.value);return parts.length>0&&parts.every(e=>EMAIL.test(e))&&parts.some(e=>!EM.draft.some(x=>lc(x)===lc(e)))}
+function emFoot(){$('emOk').textContent=`Xác nhận (${EM.draft.length} email)`}
+function emList(){
+  const act=contacts.filter(c=>c.active!==false),known=new Set(contacts.map(c=>lc(c.email)));
+  const rows=act.map(c=>({e:c.email,l:c.label})).concat(EM.draft.filter(e=>!known.has(lc(e))).map(e=>({e,l:'Thêm thủ công'})));
+  $('emList').innerHTML=rows.length?rows.map(r=>{const on=EM.draft.some(x=>lc(x)===lc(r.e));
+    return `<button type="button" class="crow" role="checkbox" aria-checked="${on}" data-act="emTog" data-e="${esc(r.e)}"><span class="cb">${ic('check',15,3)}</span><span class="t">${esc(r.e)}${r.l?` <small>• ${esc(r.l)}</small>`:''}</span></button>`}).join('')
+    :'<p class="empty">Chưa có email mẫu. Thêm ở Cài đặt bên dưới.</p>';emFoot()}
+function openAddEmail(form){EM={form,draft:form.S.emails.slice()};renderEM()}
+function renderEM(){
+  sheet(2,{label:'Thêm email người nhận',head:`<div class="grow"><h2>Thêm email người nhận</h2></div><button type="button" class="ib" data-act="closeL2" aria-label="Đóng">${ic('x',22)}</button>`,
+    body:`<div class="gsec"><b>Thêm thủ công</b><small>Nhập email người nhận (nhiều email cách nhau bằng dấu phẩy)</small>
+      <div class="emin"><input id="emIn" type="text" inputmode="email" autocomplete="off" autocapitalize="off" placeholder="nam@company.com" aria-label="Email thủ công"><button type="button" class="emplus" id="emAdd" data-act="emAdd" hidden>${ic('plus',16,2.6)}Thêm</button></div>
+      <p class="hint">Email chưa có trong danh sách, bấm (+) để thêm nhanh</p></div>
+      <div class="gsec"><b>Danh sách sẵn có</b><small>Chọn nhanh từ danh sách email mẫu</small><div id="emList"></div></div>
+      <div class="gnote">💡 Quản lý danh sách email mẫu trong Cài đặt<button type="button" class="btn" data-act="emGoto">Đi đến danh sách ${ic('arrowR',16)}</button></div>`,
+    foot:`<button type="button" class="btn" data-act="closeL2">Hủy</button><button type="button" class="btn p" id="emOk" data-act="emOk">Xác nhận</button>`});
+  emList()}
+function emAddNow(){if(!emValid())return;const have=new Set(EM.draft.map(lc));
+  parseEm($('emIn').value).forEach(e=>{if(!have.has(lc(e))){EM.draft.push(e);have.add(lc(e))}});
+  $('emIn').value='';$('emAdd').hidden=true;emList();$('emIn').focus()}
+
+/* ============ Trang quản lý Email mẫu ============ */
+async function ctReload(){try{contacts=await api('/api/contacts')}catch(e){toast(e.message)}}
+function openContacts(from){CT={from,q:'',edit:null,del:null,busy:false};renderContacts()}
+function renderContacts(){
+  sheet(2,{label:'Danh sách Email mẫu',head:`<button type="button" class="back" data-act="ctBack" aria-label="Quay lại">${ic('arrowL',22)}</button><div class="grow"><h2>Danh sách Email mẫu</h2><p>Quản lý các email thường xuyên sử dụng</p></div>`,
+    body:`<div class="ctbar"><label class="search"><span data-ic="search" data-s="18"></span><input type="search" id="ctQ" placeholder="Tìm kiếm email mẫu..." aria-label="Tìm email mẫu" value="${esc(CT.q)}"></label>
+      <button type="button" class="btn p" data-act="ctNew">${ic('plus',18)}Thêm email mẫu</button></div><div id="ctForm"></div><div id="ctList"></div>
+      <div class="tipb"><span>💡</span><span>Email lưu tại đây sẽ hiển thị trong danh sách chọn nhanh khi tạo lịch gửi mới.</span></div>`});
+  ctDraw()}
+function ctDraw(){ctFormDraw();ctListDraw()}
+function ctFormDraw(){const f=$('ctForm');if(!f)return;
+  if(CT.edit===null){f.innerHTML='';return}
+  const c=contacts.find(x=>x._id===CT.edit);
+  f.innerHTML=`<div class="cti ed"><input id="ctE" type="email" inputmode="email" autocomplete="off" placeholder="Email, ví dụ nam@company.com" value="${esc(c?c.email:'')}" aria-label="Email mẫu"><input id="ctL" maxlength="60" placeholder="Nhãn / chức danh (không bắt buộc)" value="${esc(c?c.label:'')}" aria-label="Nhãn">
+    <div class="r"><button type="button" class="btn" data-act="ctCancel">Hủy</button><button type="button" class="btn p" data-act="ctSave">${c?'Lưu thay đổi':'Thêm vào danh sách'}</button></div></div>`;
+  hydrate(f);$('ctE').focus()}
+function ctListDraw(){const box=$('ctList');if(!box)return;const q=CT.q.trim().toLowerCase();
+  const rows=contacts.filter(c=>!q||c.email.toLowerCase().includes(q)||(c.label||'').toLowerCase().includes(q));
+  box.innerHTML=rows.length?rows.map(c=>CT.del===c._id
+    ?`<div class="cti"><div class="cf">Xoá <b>${esc(c.email)}</b>?<button type="button" class="btn" data-act="ctDelNo">Không</button><button type="button" class="btn p" style="background:#DC3A3A;border-color:#DC3A3A;color:#fff" data-act="ctDelYes" data-id="${c._id}">Xoá</button></div></div>`
+    :`<div class="cti${c.active===false?' off':''}"><span class="ci">${ic('mail',20)}</span><div class="tx"><b>${esc(c.email)}</b><small>${esc(c.label||'Chưa có nhãn')}</small></div>
+      <button type="button" class="tg" role="switch" aria-checked="${c.active!==false}" aria-label="Bật/tắt ${esc(c.email)}" data-act="ctTog" data-id="${c._id}"></button>
+      <button type="button" class="ib2" data-act="ctEdit" data-id="${c._id}" aria-label="Sửa ${esc(c.email)}">${ic('pencil',20)}Sửa</button>
+      <button type="button" class="ib2 d" data-act="ctDel" data-id="${c._id}" aria-label="Xoá ${esc(c.email)}">${ic('trash',20)}Xoá</button></div>`).join('')
+    :`<p class="empty">${contacts.length?'Không tìm thấy email nào.':'Chưa có email mẫu nào. Bấm "Thêm email mẫu" để tạo.'}</p>`;hydrate(box)}
+async function ctSave(b){const email=$('ctE').value.trim(),label=$('ctL').value.trim();
+  if(!EMAIL.test(email))return toast('Email không hợp lệ');
+  const c=contacts.find(x=>x._id===CT.edit);b.disabled=true;
+  try{if(c)await api('/api/contacts/'+c._id,'PUT',{email,label,active:c.active!==false});else await api('/api/contacts','POST',{email,label,active:true});
+    await ctReload();CT.edit=null;ctDraw();toast(c?'Đã cập nhật':'Đã thêm email mẫu')}catch(e){toast(e.message);b.disabled=false}}
+async function ctToggle(id){const c=contacts.find(x=>x._id===id);if(!c)return;const v=c.active===false;c.active=v;ctListDraw();
+  try{await api('/api/contacts/'+id,'PUT',{email:c.email,label:c.label,active:v})}catch(e){c.active=!v;ctListDraw();toast(e.message)}}
+async function ctDelete(id){try{await api('/api/contacts/'+id,'DELETE');contacts=contacts.filter(x=>x._id!==id);CT.del=null;ctListDraw();toast('Đã xoá')}catch(e){toast(e.message)}}
+
+/* ============ Quản lý ghim biến nhanh ============ */
+function varEx(v){const t=Date.now(),p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date(t)).map(x=>[x.type,x.value]));
+  const dmy=`${p.day}/${p.month}/${p.year}`,hm=`${p.hour==='24'?'00':p.hour}:${p.minute}`;
+  return{'Ngày gửi':dmy,'Thứ':WEEK[vnNow().wd],'Giờ':hm,'Ngày giờ':hm+' '+dmy,'Tháng':p.month,'Năm':p.year,'Hôm qua':dmyOf(t-864e5),'Ngày mai':dmyOf(t+864e5),'Ngày':p.day}[v]}
+function openPins(){PM={draft:PINS.slice()};renderPins()}
+function renderPins(){const d=PM.draft,free=d.length<4;
+  const slots=[0,1,2,3].map(i=>d[i]?`<div class="slot"><span>{${esc(d[i])}}</span><button type="button" data-act="pinRm" data-i="${i}" aria-label="Bỏ ghim ${esc(d[i])}">${ic('x',16,2.6)}</button></div>`:`<div class="slot empty">[ Trống - Nhấn ghim bên dưới ]</div>`).join('');
+  sheet(2,{label:'Quản lý ghim biến nhanh',head:`<button type="button" class="back" data-act="closeL2" aria-label="Quay lại">${ic('arrowL',22)}</button><div class="grow"><h2>Quản lý ghim biến nhanh</h2><p>Tối đa 4 biến hiển thị nhanh khi soạn email</p></div><button type="button" class="ib" data-act="pinHelp" aria-label="Trợ giúp">${ic('help',22)}</button>`,
+    body:`<section class="fcard" style="margin-bottom:12px"><h3>📌 ${d.length} biến đã ghim hiển thị nhanh</h3><div class="slots">${slots}</div><p class="hint" style="margin:0">Bấm ✕ để bỏ ghim. Khi có ô trống, chọn biến bên dưới để ghim vào.</p></section>
+      <section class="fcard"><h3>📋 Tất cả biến có sẵn</h3>${VARS.map(v=>{const on=d.includes(v);return `<div class="vrow"><div class="v"><code>{${esc(v)}}</code> <small>• Ví dụ: ${esc(varEx(v))}</small></div>${on?'<span class="pb done">Đã ghim</span>':free?`<button type="button" class="pb" data-act="pinAdd" data-v="${esc(v)}">${ic('pin',15)}Ghim nhanh</button>`:''}</div>`}).join('')}</section>`,
+    foot:`<button type="button" class="btn p" data-act="pinOk">Xác nhận &amp; Lưu ghim</button><button type="button" class="btn" data-act="closeL2">Hủy</button>`})}
 
 /* ============ Bộ điều phối sự kiện ============ */
 const ACTS={
@@ -764,6 +910,20 @@ const ACTS={
   brevo:()=>toast(status.brevo?'Brevo đã được cấu hình trên máy chủ':'Chưa cấu hình BREVO_API_KEY và BREVO_SENDER_EMAIL trên Render'),
   notif:()=>toast(`Brevo: ${status.brevo?'sẵn sàng':'chưa cấu hình'} • Zalo: ${status.zaloToken&&status.zaloChat?'sẵn sàng':'chưa cấu hình'}`),
   about:()=>toast('Auto Mail • Phiên bản '+(status.version||'1.0.0')),
+  contacts:()=>{closeDrawer();openContacts('menu')},
+  emTog:b=>{const e=b.dataset.e,i=EM.draft.findIndex(x=>lc(x)===lc(e));if(i>=0)EM.draft.splice(i,1);else EM.draft.push(e);emList()},
+  emAdd:emAddNow,
+  emOk:()=>{EM.form.S.emails=EM.draft.slice();EM.form.render();closeLayer(2);toast(`Đã chọn ${EM.draft.length} email`)},
+  emGoto:()=>openContacts('email'),
+  ctBack:()=>{if(CT&&CT.from==='email'&&EM)renderEM();else closeLayer(2)},
+  ctNew:()=>{CT.edit='new';ctFormDraw()},ctCancel:()=>{CT.edit=null;ctFormDraw()},ctSave:b=>ctSave(b),
+  ctEdit:b=>{CT.edit=b.dataset.id;ctFormDraw();$('ctForm').scrollIntoView({block:'nearest'})},
+  ctDel:b=>{CT.del=b.dataset.id;ctListDraw()},ctDelNo:()=>{CT.del=null;ctListDraw()},ctDelYes:b=>ctDelete(b.dataset.id),
+  ctTog:b=>ctToggle(b.dataset.id),
+  pinAdd:b=>{if(PM.draft.length<4&&!PM.draft.includes(b.dataset.v)){PM.draft.push(b.dataset.v);renderPins()}},
+  pinRm:b=>{PM.draft.splice(+b.dataset.i,1);renderPins()},
+  pinHelp:()=>toast('Biến ghim hiện thành nút chèn nhanh dưới ô nội dung. Tối đa 4 biến.'),
+  pinOk:()=>{PINS=PM.draft.slice();savePins();closeLayer(2);createForm.render();if(D1&&D1.form)D1.form.render();toast('Đã lưu ghim biến')},
   zalo:openZalo,guide:openGuide,zFind:b=>zFind(b),
   copy:async b=>{try{await navigator.clipboard.writeText(b.dataset.v);toast('Đã sao chép chat id')}catch(_){toast('Hãy bấm giữ vào dãy số để sao chép')}},
   // trong danh sách nội dung
@@ -776,9 +936,16 @@ const ACTS={
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;if(justDragged&&el.closest('#cList'))return;const f=ACTS[el.dataset.act];if(f)f(el,e)});
 
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='emIn'&&EM)$('emAdd').hidden=!emValid();
+  else if(t.id==='ctQ'&&CT){CT.q=t.value;ctListDraw()}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;
+  if(e.target.id==='emIn'){e.preventDefault();emAddNow()}
+  else if(e.target.id==='ctE'||e.target.id==='ctL'){e.preventDefault();document.querySelector('[data-act=ctSave]')?.click()}});
+
 /* ============ Khởi động ============ */
 async function load(){
-  [jobs,logs,status]=await Promise.all([api('/api/jobs'),api('/api/logs?limit=300'),api('/api/status')]);
+  [jobs,logs,status,contacts]=await Promise.all([api('/api/jobs'),api('/api/logs?limit=300'),api('/api/status'),api('/api/contacts').catch(()=>contacts)]);
   renderHome();renderContent();renderHistory();renderBell()}
 go(location.hash.slice(1),false);
 load().catch(e=>toast(e.message));
