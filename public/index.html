@@ -797,23 +797,34 @@ function renderDrawer(){
   const dark=document.documentElement.dataset.theme==='dark';
   $('dBody').innerHTML=`<div class="prof"><div class="av">${ic('user',28)}</div><div><b>Quản trị viên</b><small>Chưa bật đăng nhập</small><div class="bs"><span class="bd" style="background:var(--prisoft);color:var(--pri)">Quản trị viên</span><span class="bd wa">Múi giờ ${esc((status.tz||TZ).split('/').pop().replace(/_/g,' '))}</span></div></div></div>
     <div class="dsec">Cài đặt</div>
-    ${mi('user','Tài khoản','Thông tin cá nhân, mật khẩu, gói dịch vụ','pgAcc')}${mi('gear','Cấu hình hệ thống','Danh sách email, Brevo, Zalo, thông báo','pgSys')}
+    ${mi('user','Tài khoản','Thông tin cá nhân, mật khẩu, gói dịch vụ','pgAcc')}${mi('gear','Cấu hình hệ thống','Danh sách email, Brevo, kết nối Zalo, thông báo','pgSys')}
     <div class="dsec">Giao diện</div>
     <button type="button" class="mi" data-act="theme" role="switch" aria-checked="${dark}">${ic(dark?'moon':'sun',22)}<span class="t"><b>${dark?'Chế độ tối':'Chế độ sáng'}</b><small>Bấm để đổi giao diện</small></span><span class="tg" aria-hidden="true" style="pointer-events:none;${dark?'background:var(--tg)':''}"></span></button>
     <div class="dsec">Hỗ trợ &amp; thông tin</div>
     ${mi('help','Hướng dẫn sử dụng','Biến ngày giờ, lịch gửi, thử lại','guide')}${mi('info','Về ứng dụng','Phiên bản '+esc(status.version||'1.0.0'),'about')}`;
   hydrate($('dBody'))}
 function openAcc(){pageOpen({title:'Tài khoản',sub:'Thông tin cá nhân và gói dịch vụ',render:()=>`${mi('user','Thông tin cá nhân','Sắp có — cần bật đăng nhập','soon')}${mi('key','Đổi mật khẩu','Sắp có — cần bật đăng nhập','soon')}${mi('card','Gói dịch vụ &amp; Thanh toán','Không áp dụng','soon')}`})}
-function openSys(){pageOpen({title:'Cấu hình hệ thống',sub:'Email, Brevo, Zalo và thông báo',render:()=>`${mi('mail','Danh sách email',contacts.length?contacts.length+' email • chọn nhanh khi tạo lịch':'Chưa có email nào','contacts')}${mi('plug','Kết nối Brevo API',status.brevo?'Đã kết nối':'Chưa cấu hình (thiếu BREVO_API_KEY)','brevo')}${mi('zalo','Webhook Zalo',status.zaloToken?(status.zaloChat?'Đã cài chat id • Bấm để tra cứu':'Chưa có chat id • Bấm để tra cứu'):'Chưa cấu hình (thiếu ZALO_BOT_TOKEN)','zalo')}${mi('bell','Cài đặt thông báo','Email &amp; Zalo báo cáo','notif')}`})}
-function openZalo(){
-  pageOpen({title:'Webhook Zalo',sub:'Tra cứu chat id để báo cáo',
-    render:()=>`<ol class="steps"><li>Mở Zalo, nhắn "hi" cho bot (hoặc nhắn trong nhóm có bot).</li><li>Bấm <b>Tìm chat id</b> bên dưới.</li><li>Chép <b>chat id</b> và dán vào biến <b>ZALO_CHAT_ID</b> trên Render.</li></ol><div id="zOut"></div>`,
-    foot:'<button type="button" class="btn p" data-act="zFind">Tìm chat id</button>'})}
-async function zFind(b){b.disabled=true;b.textContent='Đang tìm…';
-  try{const r=await api('/api/zalo/chats');
-    $('zOut').innerHTML=r.chats.length?r.chats.map(c=>`<div class="chat"><div><b>${esc(c.name||'(không rõ tên)')} ${c.type?`<span class="bd off">${esc(c.type)}</span>`:''}</b><code>${esc(c.chat_id)}</code></div><button type="button" class="sm" data-act="copy" data-v="${esc(c.chat_id)}">Sao chép</button></div>`).join(''):`<p class="empty">${esc(r.note||'Chưa thấy cuộc trò chuyện nào.')}</p>`}
-  catch(e){$('zOut').innerHTML=`<p class="empty">${esc(e.message)}</p>`}
-  b.disabled=false;b.textContent='Tìm chat id'}
+function openSys(){pageOpen({title:'Cấu hình hệ thống',sub:'Email, Brevo, Zalo và thông báo',render:()=>`${mi('mail','Danh sách email',contacts.length?contacts.length+' email • chọn nhanh khi tạo lịch':'Chưa có email nào','contacts')}${mi('plug','Kết nối Brevo API',status.brevo?'Đã kết nối':'Chưa cấu hình (thiếu BREVO_API_KEY)','brevo')}${mi('zalo','Kết nối Zalo',status.zaloToken?'Tạo mã để người khác nhận báo cáo riêng':'Chưa cấu hình (thiếu ZALO_BOT_TOKEN)','zalo')}${mi('bell','Cài đặt thông báo','Email &amp; Zalo báo cáo','notif')}`})}
+let ZP=null;
+function openZalo(){ZP={code:'',left:0,subs:null,link:'',owner:false,del:null};
+  pageOpen({title:'Kết nối Zalo',sub:'Mỗi người nhận báo cáo riêng qua Zalo',
+    render:()=>`<ol class="steps"><li>Mở bot trên Zalo${ZP.link?` (<a href="${esc(ZP.link)}" target="_blank" rel="noopener">mở bot</a>)`:''} và nhắn "hi" cho bot.</li><li>Bấm <b>Tạo mã kết nối</b> bên dưới.</li><li>Nhắn cho bot đúng dòng lệnh hiện ra. Xong là nhận được báo cáo.</li></ol>
+      <div id="zCode"></div><h3 class="dsec" style="margin:18px 0 6px">Người đã kết nối</h3><div id="zSubs"><p class="empty">Đang tải…</p></div>`,
+    foot:'<button type="button" class="btn p" data-act="zPair">Tạo mã kết nối</button>'});
+  zLoad();const t=setInterval(()=>{if(!$('zSubs'))return clearInterval(t);zLoad()},5000)}
+async function zLoad(){try{const r=await api('/api/zalo/subscribers');if(!$('zSubs'))return;
+  const had=ZP.subs?ZP.subs.length:null;ZP.subs=r.list;ZP.link=r.link||r.botLink||'';ZP.owner=r.owner;
+  if(had!==null&&r.list.length>had&&ZP.code){ZP.code='';toast('Đã kết nối: '+(r.list[r.list.length-1].name||'một người dùng mới'))}
+  zDraw()}catch(e){if($('zSubs'))$('zSubs').innerHTML=`<p class="empty">${esc(e.message)}</p>`}}
+function zDraw(){const sb=$('zSubs');if(!sb)return;
+  const rows=(ZP.owner?[`<div class="cti"><span class="ci">${ic('user',20)}</span><div class="tx"><b>Chủ bot</b><small>Đặt sẵn trong cấu hình server</small></div></div>`]:[])
+    .concat((ZP.subs||[]).map(x=>`<div class="cti"><span class="ci">${ic('user',20)}</span><div class="tx"><b>${esc(x.name||'Người dùng Zalo')}</b><small>Kết nối ${esc(new Date(x.at).toLocaleDateString('vi-VN'))}</small></div><button type="button" class="ib2 d" data-act="zDel" data-id="${esc(x.id)}" aria-label="Ngắt kết nối">${ic('trash',20)}${ZP.del===x.id?'Chắc chưa?':'Xoá'}</button></div>`));
+  sb.innerHTML=rows.length?rows.join(''):'<p class="empty">Chưa có ai kết nối.</p>';hydrate(sb);
+  const c=$('zCode');if(c){c.innerHTML=ZP.code?`<div class="tipb" style="flex-direction:column;align-items:center;text-align:center;gap:6px"><span>Nhắn cho bot dòng này (mã dùng được trong ${ZP.left} phút):</span><b style="font-size:24px;letter-spacing:2px;color:var(--text)">ketnoi ${esc(ZP.code)}</b><button type="button" class="btn" data-act="zCopy">Sao chép dòng lệnh</button></div>`:''}}
+async function zPair(b){b.disabled=true;try{const r=await api('/api/zalo/pair','POST');ZP.code=r.code;ZP.left=r.minutes;if(r.botLink)ZP.link=r.botLink;zDraw()}catch(e){toast(e.message)}b.disabled=false}
+async function zDel(b){const id=b.dataset.id;if(ZP.del!==id){ZP.del=id;zDraw();return}
+  try{await api('/api/zalo/subscribers/'+encodeURIComponent(id),'DELETE');ZP.del=null;await zLoad();toast('Đã ngắt kết nối')}catch(e){toast(e.message)}}
+function zCopy(){const t='ketnoi '+ZP.code;try{navigator.clipboard.writeText(t).then(()=>toast('Đã sao chép'),()=>toast('Hãy tự chép: '+t))}catch(_){toast('Hãy tự chép: '+t)}}
 function openGuide(){
   pageOpen({title:'Hướng dẫn sử dụng',
     render:()=>`<div class="kv"><div class="k">Tạo lịch</div><div class="v">Vào tab Tạo mới, nhập tên, email nhận, chọn thứ và giờ gửi, soạn tiêu đề &amp; nội dung rồi bấm Lưu lịch gửi.</div></div>
@@ -948,7 +959,7 @@ const ACTS={
   pinRm:b=>{PM.draft.splice(+b.dataset.i,1);renderPins()},
   pinHelp:()=>toast('Biến ghim hiện thành nút chèn nhanh dưới ô nội dung. Tối đa 4 biến.'),
   pinOk:()=>{PINS=PM.draft.slice();savePins();closeLayer(2);createForm.render();if(D1&&D1.form)D1.form.render();toast('Đã lưu ghim biến')},
-  zalo:openZalo,guide:openGuide,zFind:b=>zFind(b),
+  zalo:openZalo,guide:openGuide,zPair:b=>zPair(b),zDel:b=>zDel(b),zCopy,
   copy:async b=>{try{await navigator.clipboard.writeText(b.dataset.v);toast('Đã sao chép chat id')}catch(_){toast('Hãy bấm giữ vào dãy số để sao chép')}},
   // trong danh sách nội dung
   open:b=>{const sw=b.closest('.sw');if(justDragged)return;if(sw._x)return setRow(sw,0);openDetail(sw.dataset.id)},

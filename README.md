@@ -63,3 +63,7 @@ Nhắn cho bot (đúng cuộc trò chuyện đã đặt `ZALO_CHAT_ID`). Cuối 
 - `lich` — tất cả lịch đang bật. `gan nhat` — kết quả các lần gửi gần đây.
 
 Cần đặt `PUBLIC_URL` (link Render của bạn) trong env Render và secret GitHub để có link web. Bot đọc tin mỗi ~30 giây khi GitHub Actions hoặc server đang chạy nên trả lời có thể chậm đến nửa phút.
+
+## Kết nối người khác với bot Zalo
+Không cần vào Render. Trên web: Tài khoản đã mở > Cấu hình hệ thống > **Kết nối Zalo** > *Tạo mã kết nối* (mã dùng được 10 phút). Người cần nhận báo cáo mở bot trên Zalo, nhắn `ketnoi MÃ` là xong; từ đó họ nhận báo cáo mỗi lần gửi mail. Nhắn `huy` để tự ngắt kết nối, hoặc xoá họ trong danh sách trên web.
+Tuỳ chọn: đặt `ZALO_BOT_LINK` (link mở bot) để trang web hiện nút mở bot nhanh.

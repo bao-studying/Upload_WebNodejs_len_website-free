@@ -2,7 +2,7 @@ require('dotenv').config();
 const path = require('path');
 const express = require('express');
 const mongoose = require('mongoose');
-const { Job, Log, Contact } = require('./lib/models');
+const { Job, Log, Contact, Subscriber, Pairing } = require('./lib/models');
 const { render } = require('./lib/template');
 const { zaloChats } = require('./lib/notify');
 const scheduler = require('./lib/scheduler');
@@ -69,6 +69,20 @@ app.post('/api/preview', wrap((req) => {
   return { subject: render(req.body.subject, tz), content: render(req.body.content, tz) };
 }));
 app.get('/api/zalo/chats', wrap(() => zaloChats()));
+// Kết nối Zalo: tạo mã trên web, người dùng nhắn "ketnoi MÃ" cho bot
+app.post('/api/zalo/pair', wrap(async () => {
+  if (!process.env.ZALO_BOT_TOKEN) throw new Error('Server chưa cấu hình ZALO_BOT_TOKEN');
+  const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const code = Array.from({ length: 6 }, () => A[Math.floor(Math.random() * A.length)]).join('');
+  await Pairing.create({ _id: code });
+  return { code, minutes: 10, botLink: process.env.ZALO_BOT_LINK || '' };
+}));
+app.get('/api/zalo/subscribers', wrap(async () => ({
+  owner: !!process.env.ZALO_CHAT_ID,
+  botLink: process.env.ZALO_BOT_LINK || '',
+  list: (await Subscriber.find().sort({ at: 1 })).map((s) => ({ id: s._id, name: s.name, at: s.at })),
+})));
+app.delete('/api/zalo/subscribers/:id', wrap(async (req) => { await Subscriber.deleteOne({ _id: req.params.id }); return { ok: true }; }));
 app.get('/api/logs', wrap((req) => Log.find().sort({ createdAt: -1 }).limit(Math.min(Number(req.query.limit) || 30, 500))));
 // Trạng thái cấu hình (không lộ khóa bí mật)
 app.get('/api/status', wrap(() => ({
