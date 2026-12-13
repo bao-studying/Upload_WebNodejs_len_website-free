@@ -16,10 +16,14 @@ app.get('/health', (_, res) => res.json({ ok: true }));
 // Webhook Zalo: Zalo đẩy tin nhắn về đây (chỉ dùng khi ZALO_WEBHOOK=1)
 app.post('/zalo/webhook', (req, res) => {
   const zb = require('./lib/zalobot');
-  if (!process.env.ZALO_BOT_TOKEN || req.get('X-Bot-Api-Secret-Token') !== zb.webhookSecret()) return res.sendStatus(401);
+  if (!process.env.ZALO_BOT_TOKEN || req.get('X-Bot-Api-Secret-Token') !== zb.webhookSecret()) { console.warn('[zalobot] webhook bị từ chối: sai mã bí mật', Object.keys(req.headers).filter((h) => /secret|bot/i.test(h))); return res.sendStatus(401); }
+  const u = (req.body && req.body.result) || null;
+  console.log('[zalobot] webhook nhận', u && u.event_name, u && u.message && JSON.stringify(String(u.message.text || '').slice(0, 20)));
   res.json({ ok: true }); // trả lời ngay cho Zalo, xử lý sau
-  zb.processUpdate((req.body && req.body.result) || null).catch((e) => console.error('[zalobot]', e.message));
+  zb.processUpdate(u).catch((e) => console.error('[zalobot]', e.message));
 });
+// Kiểm tra nhanh trạng thái webhook: mở /zalo/webhook-status trên trình duyệt
+app.get('/zalo/webhook-status', wrap(() => require('./lib/zalobot').webhookStatus()));
 app.use(express.static(path.join(__dirname, 'public')));
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
