@@ -18,8 +18,10 @@ app.get('/health', (_, res) => res.json({ ok: true }));
 app.post('/zalo/webhook', (req, res) => {
   const zb = require('./lib/zalobot');
   if (!process.env.ZALO_BOT_TOKEN || req.get('X-Bot-Api-Secret-Token') !== zb.webhookSecret()) { console.warn('[zalobot] webhook bị từ chối: sai mã bí mật', Object.keys(req.headers).filter((h) => /secret|bot/i.test(h))); return res.sendStatus(401); }
-  const u = (req.body && req.body.result) || null;
-  console.log('[zalobot] webhook nhận', u && u.event_name, u && u.message && JSON.stringify(String(u.message.text || '').slice(0, 20)));
+  const b = req.body || {};
+  // Zalo có thể bọc trong {result:{...}} hoặc gửi thẳng {event_name, message}
+  const u = (b.result && typeof b.result === 'object' ? b.result : null) || (b.message ? b : null);
+  console.log('[zalobot] webhook nhận', u ? u.event_name : null, u && u.message ? JSON.stringify(String(u.message.text || '').slice(0, 20)) : null, u ? '' : 'body lạ: ' + JSON.stringify(b).slice(0, 500));
   res.json({ ok: true }); // trả lời ngay cho Zalo, xử lý sau
   zb.processUpdate(u).catch((e) => console.error('[zalobot]', e.message));
 });
