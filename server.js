@@ -23,7 +23,7 @@ app.post('/zalo/webhook', (req, res) => {
   zb.processUpdate(u).catch((e) => console.error('[zalobot]', e.message));
 });
 // Kiểm tra nhanh trạng thái webhook: mở /zalo/webhook-status trên trình duyệt
-app.get('/zalo/webhook-status', wrap(() => require('./lib/zalobot').webhookStatus()));
+app.get('/zalo/webhook-status', (req, res) => require('./lib/zalobot').webhookStatus().then((r) => res.json(r), (e) => res.status(500).json({ error: e.message })));
 app.use(express.static(path.join(__dirname, 'public')));
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
