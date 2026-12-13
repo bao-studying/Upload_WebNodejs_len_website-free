@@ -13,6 +13,13 @@ app.use(express.json({ limit: '200kb' }));
 // Render dùng endpoint này để kiểm tra sống; cũng dùng cho UptimeRobot giữ server không ngủ
 app.get('/health', (_, res) => res.json({ ok: true }));
 
+// Webhook Zalo: Zalo đẩy tin nhắn về đây (chỉ dùng khi ZALO_WEBHOOK=1)
+app.post('/zalo/webhook', (req, res) => {
+  const zb = require('./lib/zalobot');
+  if (!process.env.ZALO_BOT_TOKEN || req.get('X-Bot-Api-Secret-Token') !== zb.webhookSecret()) return res.sendStatus(401);
+  res.json({ ok: true }); // trả lời ngay cho Zalo, xử lý sau
+  zb.processUpdate((req.body && req.body.result) || null).catch((e) => console.error('[zalobot]', e.message));
+});
 app.use(express.static(path.join(__dirname, 'public')));
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -99,4 +106,5 @@ app.get('/api/status', wrap(() => ({
   await mongoose.connect(process.env.MONGODB_URI);
   app.listen(process.env.PORT || 3000, () => console.log('Server chạy'));
   scheduler.start();
+  require('./lib/zalobot').syncWebhook().catch((e) => console.error('[zalobot] webhook:', e.message));
 })().catch((e) => { console.error(e.message); process.exit(1); });

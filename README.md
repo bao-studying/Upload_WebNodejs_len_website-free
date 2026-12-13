@@ -67,3 +67,6 @@ Cần đặt `PUBLIC_URL` (link Render của bạn) trong env Render và secret 
 ## Kết nối người khác với bot Zalo
 Không cần vào Render. Trên web: Tài khoản đã mở > Cấu hình hệ thống > **Kết nối Zalo** > *Tạo mã kết nối* (mã dùng được 10 phút). Người cần nhận báo cáo mở bot trên Zalo, nhắn `ketnoi MÃ` là xong; từ đó họ nhận báo cáo mỗi lần gửi mail. Nhắn `huy` để tự ngắt kết nối, hoặc xoá họ trong danh sách trên web.
 Tuỳ chọn: đặt `ZALO_BOT_LINK` (link mở bot) để trang web hiện nút mở bot nhanh.
+
+## Bot Zalo trả lời ngay bằng webhook (tuỳ chọn)
+Đặt biến `ZALO_WEBHOOK=1` trên Render: khi server khởi động sẽ tự đăng ký `PUBLIC_URL/zalo/webhook` với Zalo (mã bí mật tự sinh từ token). Khi đó Zalo đẩy tin về server nên bot trả lời tức thì, không cần GitHub Actions nghe tin. Xoá biến (hoặc đặt khác 1) rồi deploy lại thì server tự gỡ webhook và quay về đọc tin bằng getUpdates. Lưu ý: Render ngủ thì tin gửi đến lúc đó có thể bị mất.
