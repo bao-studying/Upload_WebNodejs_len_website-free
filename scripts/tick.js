@@ -4,6 +4,7 @@
 require('dotenv').config();
 const mongoose = require('mongoose');
 const { tick } = require('../lib/scheduler');
+const zalobot = require('../lib/zalobot');
 
 const SECONDS = Math.max(0, Number(process.env.TICK_SECONDS || 270));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -18,10 +19,17 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const end = Date.now() + SECONDS * 1000;
   let n = 0;
   do {
-    await tick();
+    await tick({ noPoll: true });
     n++;
     if (Date.now() + 30000 >= end) break;
-    await sleep(30000);
+    // Thay vì ngủ 30 giây: lắng nghe tin Zalo (long polling), có tin là trả lời ngay
+    const until = Date.now() + 30000;
+    do {
+      const left = Math.floor((until - Date.now()) / 1000) - 1;
+      if (left < 1) break;
+      await zalobot.poll(Math.min(25, left)).catch((e) => console.error('[zalobot]', e.message));
+    } while (Date.now() < until - 2000);
+    if (Date.now() < until) await sleep(until - Date.now());
   } while (Date.now() < end);
   console.log(`[tick] xong ${n} lượt`);
   await mongoose.disconnect();
