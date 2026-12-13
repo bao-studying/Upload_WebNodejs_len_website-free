@@ -117,7 +117,7 @@ h2{margin:0;font-size:17px;line-height:1.3;font-weight:700}
 .fsec:first-child{border-top:0;padding-top:12px}
 .fl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;font-weight:600;margin-bottom:6px}
 .tag{font-size:12px;font-weight:500;color:var(--mute);background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:2px 10px}
-.ul{display:block;width:100%;border:0;border-bottom:1.5px solid var(--line);border-radius:0;background:transparent;padding:8px 0;outline:none;font-size:15px}
+.ul{display:block;width:100%;border:0;border-bottom:1.5px solid var(--line);border-radius:0;background:transparent;padding:8px 0;outline:none;font-size:16px}
 .ul:focus{border-bottom-color:var(--pri)}
 textarea.ul{min-height:84px;resize:vertical;line-height:1.55}
 .ul::placeholder{color:var(--mute);opacity:.85}
@@ -137,6 +137,12 @@ textarea.ul{min-height:84px;resize:vertical;line-height:1.55}
 .dp{display:flex;gap:6px;flex-wrap:wrap}
 .dp button{width:38px;height:40px;border:1px solid var(--line);border-radius:9px;background:var(--card);font-size:13.5px;font-weight:600;padding:0}
 .dp button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{min-height:44px;padding:8px 6px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px;font-weight:600;line-height:1.25}
+.seg button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
+.phrow{display:flex;gap:8px;align-items:flex-end}.phrow .ul{flex:1;min-width:0}.phrow .btn{min-height:44px;padding:8px 16px;flex:none}
+.warn{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--wa-bg);color:var(--wa-fg);font-size:13px}
+a.btn{text-decoration:none;color:inherit}a.btn.p{color:var(--onpri)}
 .tpill{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 10px 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .tpill input{border:0;background:transparent;outline:none;width:104px;font-weight:600}
 input[type=time]::-webkit-calendar-picker-indicator{display:none}
@@ -395,10 +401,10 @@ body{background-image:radial-gradient(900px 420px at 85% -80px,rgba(120,150,255,
 <!-- ===== Tạo mới ===== -->
 <main class="page" id="p-create" hidden>
   <h1>Tạo lịch gửi mới</h1>
-  <p class="sub">Thiết lập thời gian gửi tự động và nội dung email</p>
+  <p class="sub">Thiết lập kênh gửi, thời gian gửi tự động và nội dung</p>
   <div id="formCreate"></div>
   <div class="actrow">
-    <div><button type="button" class="btn" data-act="cPreview">Xem trước email</button><span class="tip">Hiện popup xem trước</span></div>
+    <div><button type="button" class="btn" data-act="cPreview">Xem trước</button><span class="tip">Hiện popup xem trước</span></div>
     <div><button type="button" class="btn p" data-act="cSave">Lưu lịch gửi</button></div>
   </div>
 </main>
@@ -506,6 +512,16 @@ const VARS=['Ngày gửi','Thứ','Giờ','Ngày giờ','Tháng','Năm','Hôm qu
 const EN2VI={datetime:'Ngày giờ',date:'Ngày gửi','date+1':'Ngày mai','date-1':'Hôm qua',day:'Ngày',weekday:'Thứ',time:'Giờ',month:'Tháng',year:'Năm'};
 const TZ='Asia/Ho_Chi_Minh';
 const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const CHANS=[['email','Email'],['sms','SMS qua Zalo'],['both','Cả hai']];
+const CHL={email:'Qua Brevo',sms:'SMS qua Zalo',both:'Email + SMS'};
+// Số điện thoại: bỏ khoảng trắng . - ( ), 00 đầu => +; hợp lệ là tùy chọn + rồi 8 đến 15 chữ số (giống server)
+const normPhone=raw=>{let t=String(raw||'').trim().replace(/[\s.\-()]/g,'');if(t.startsWith('00'))t='+'+t.slice(2);return /^\+?\d{8,15}$/.test(t)?t:''};
+function parsePhonesC(raw){const items=String(raw||'').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean),phones=[],bad=[];
+  const add=n=>{if(!phones.includes(n))phones.push(n)};
+  for(const it of items){const n=normPhone(it);if(n){add(n);continue}const pc=/\s/.test(it)?it.split(/\s+/):[],ns=pc.map(normPhone);if(pc.length>1&&ns.every(Boolean))ns.forEach(add);else bad.push(it)}
+  return{phones,bad}}
+const smsUrl=(phones,body)=>location.origin+'/sms-redirect?to='+encodeURIComponent((phones||[]).join(','))+'&body='+encodeURIComponent(body);
+const targetText=j=>{const ch=j.channel||'email',e=j.recipients.length,p=(j.phones||[]).length;return ch==='sms'?`${num(p)} SĐT nhận SMS`:ch==='both'?`${num(e)} email • ${num(p)} SĐT`:`${num(e)} email nhận`};
 let jobs=[],logs=[],status={},contacts=[],D1=null,CAL=null,lastFocus=null,EM=null,CT=null,PM=null;
 const PIN_DEF=['Ngày gửi','Thứ','Giờ','Ngày giờ'];
 let PINS=(()=>{try{const a=JSON.parse(localStorage.getItem('am_pins'));if(Array.isArray(a))return a.filter((v,i)=>VARS.includes(v)&&a.indexOf(v)===i).slice(0,4)}catch(_){}return PIN_DEF.slice()})();
@@ -588,20 +604,20 @@ $('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]
 function renderHome(){
   const n=vnNow(),active=jobs.filter(j=>j.active);
   const todayJobs=active.filter(j=>runsToday(j,n));
-  const logsToday=logs.filter(l=>!l.manual&&ymdOf(l.createdAt)===n.ymd);
-  const need=todayJobs.reduce((s,j)=>s+j.recipients.length,0);
+  const logsToday=logs.filter(l=>!l.manual&&l.channel!=='sms'&&ymdOf(l.createdAt)===n.ymd);
+  const need=todayJobs.reduce((s,j)=>s+((j.channel||'email')==='sms'?0:j.recipients.length),0);
   const sent=todayJobs.reduce((s,j)=>s+logsToday.filter(l=>String(l.jobId)===String(j._id)).reduce((a,l)=>a+(l.sent||0),0),0);
   $('hJobs').textContent=num(active.length);$('hNeed').textContent=num(need);$('hSent').textContent=num(Math.min(sent,need));
   {const z=status.zaloToken&&status.zaloChat;$('hZalo').textContent=z?'Bật':'Chưa cài';$('hZalo').className=z?'':'tx'}
   const hasLog=j=>logsToday.some(l=>String(l.jobId)===String(j._id));
   const next=todayJobs.filter(j=>toMin(j.time)>n.min&&!hasLog(j)).sort((a,b)=>toMin(a.time)-toMin(b.time))[0];
-  if(next)$('hNext').textContent=`${next.name} • ${next.time} (Hôm nay) • ${num(next.recipients.length)} emails`;
+  if(next)$('hNext').textContent=`${next.name} • ${next.time} (Hôm nay) • ${targetText(next)}`;
   else{let best=null;active.forEach(j=>{for(let k=1;k<=62;k++){const d=new Date(Date.now()+k*864e5);const wd=new Date(d.toLocaleString('en-US',{timeZone:TZ})).getDay();
       const dom=+new Intl.DateTimeFormat('en-GB',{timeZone:TZ,day:'2-digit'}).format(d);
       if(j.days.includes(wd)||(j.monthDays||[]).includes(dom)){if(!best||k<best.k||(k===best.k&&toMin(j.time)<toMin(best.j.time)))best={j,k};break}}});
-    $('hNext').textContent=best?`${best.j.name} • ${best.j.time} (${best.k===1?'Ngày mai':dmyOf(Date.now()+best.k*864e5)}) • ${num(best.j.recipients.length)} emails`:'Chưa có lịch nào sắp tới'}
+    $('hNext').textContent=best?`${best.j.name} • ${best.j.time} (${best.k===1?'Ngày mai':dmyOf(Date.now()+best.k*864e5)}) • ${targetText(best.j)}`:'Chưa có lịch nào sắp tới'}
   $('hRecent').innerHTML=logs.length?logs.slice(0,3).map(l=>{const[c,t]=STAT[l.status]||['',''];
-    return `<div class="lrow"><div><b>${esc(l.jobName)}</b><small>${hmOf(l.createdAt)} • ${num(l.sent+l.failed)} email</small></div><span class="bd ${c}">${t}</span></div>`}).join(''):'<p class="empty">Chưa có lần gửi nào.</p>'}
+    return `<div class="lrow"><div><b>${esc(l.jobName)}</b><small>${hmOf(l.createdAt)} • ${num(l.sent+l.failed)} ${l.channel==='sms'?'SĐT':'email'}</small></div><span class="bd ${c}">${t}</span></div>`}).join(''):'<p class="empty">Chưa có lần gửi nào.</p>'}
 const STAT={ok:['ok','Thành công'],partial:['wa','Gửi thiếu'],fail:['er','Thất bại']};
 
 /* ============ Chuông thông báo ============ */
@@ -610,7 +626,7 @@ function renderBell(){$('bellDot').hidden=!(badLogs().length||jobs.some(j=>(j.pe
 function openBell(){
   const bad=badLogs(),pend=jobs.filter(j=>(j.pending||[]).length);
   const rows=[...pend.map(j=>`<div class="nrow"><span class="bd wa">Đang chờ</span><div><b>${esc(j.name)}</b><small>${j.pending.length} email đang chờ thử lại</small></div></div>`),
-    ...bad.map(l=>{const[c,t]=STAT[l.status];return `<div class="nrow"><span class="bd ${c}">${t}</span><div><b>${esc(l.jobName)}</b><small>${hmOf(l.createdAt)} • ${l.failed} email lỗi${l.error?' • '+esc(l.error):''}</small></div></div>`})];
+    ...bad.map(l=>{const[c,t]=STAT[l.status];return `<div class="nrow"><span class="bd ${c}">${t}</span><div><b>${esc(l.jobName)}</b><small>${hmOf(l.createdAt)} • ${l.failed} ${l.channel==='sms'?'SĐT':'email'} lỗi${l.error?' • '+esc(l.error):''}</small></div></div>`})];
   sheet(2,{label:'Thông báo',head:'<div class="grow"><h2>Thông báo</h2><p>Cảnh báo trong hôm nay</p></div>',body:rows.join('')||'<p class="empty">Hôm nay chưa có cảnh báo nào.</p>',foot:'<button type="button" class="btn" data-act="closeTop">Đóng</button>'})}
 
 /* ============ Nội dung: danh sách + vuốt ============ */
@@ -619,12 +635,12 @@ function renderContent(){
   const on=jobs.filter(j=>j.active).length;
   $('cCount').textContent=`(${jobs.length} lịch)`;
   $('cPills').innerHTML=[['all',`Tất cả (${jobs.length})`],['on',`Đang bật (${on})`],['off',`Tạm tắt (${jobs.length-on})`]].map(([k,l])=>`<button type="button" class="pill" data-act="cFilter" data-k="${k}" aria-pressed="${ui.filter===k}">${l}</button>`).join('');
-  const list=jobs.filter(j=>(ui.filter==='all'||(ui.filter==='on')===j.active)&&(!q||j.name.toLowerCase().includes(q)||j.recipients.some(e=>e.toLowerCase().includes(q))));
+  const list=jobs.filter(j=>(ui.filter==='all'||(ui.filter==='on')===j.active)&&(!q||j.name.toLowerCase().includes(q)||j.recipients.some(e=>e.toLowerCase().includes(q))||(j.phones||[]).some(e=>e.includes(q))));
   $('cList').innerHTML=list.length?list.map(j=>`<div class="sw" data-id="${j._id}">
     <div class="acts"><button type="button" class="del" data-act="del">${ic('trash',22)}Xoá</button><button type="button" class="edit" data-act="edit">${ic('pencil',22)}Sửa</button></div>
     <div class="front" role="button" tabindex="0" data-act="open" aria-label="Xem ${esc(j.name)}">
       <div class="ctop"><b>${esc(j.name)}</b><button type="button" class="dots" data-act="dots" aria-label="Tùy chọn">${ic('dots',20)}</button></div>
-      <div class="cbody"><div><div>• ${esc(j.time)} (${esc(whenText(j))})</div><div>• ${num(j.recipients.length)} email nhận</div></div>
+      <div class="cbody"><div><div>• ${esc(j.time)} (${esc(whenText(j))})</div><div>• ${targetText(j)}</div></div>
         <button type="button" class="tg" role="switch" aria-checked="${j.active}" aria-label="${j.active?'Tắt':'Bật'} lịch ${esc(j.name)}" data-act="tgl"></button></div>
     </div></div>`).join(''):`<p class="empty">${jobs.length?'Không có lịch nào phù hợp.':'Chưa có lịch gửi nào. Bấm "Tạo mới" để thêm.'}</p>`}
 const REVEAL=168;let drag=null,justDragged=false;
@@ -641,76 +657,98 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#cList'))close
 $('cList').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('front')){e.preventDefault();openDetail(e.target.parentNode.dataset.id)}});
 $('cQ').addEventListener('input',e=>{ui.q=e.target.value;renderContent()});
 
-async function putJob(j,patch){return api('/api/jobs/'+j._id,'PUT',{name:j.name,senderName:j.senderName||'',recipients:j.recipients,days:j.days,monthDays:j.monthDays||[],time:j.time,subject:j.subject,content:j.content,active:j.active,...patch})}
+async function putJob(j,patch){return api('/api/jobs/'+j._id,'PUT',{name:j.name,senderName:j.senderName||'',channel:j.channel||'email',recipients:j.recipients,phones:j.phones||[],days:j.days,monthDays:j.monthDays||[],time:j.time,subject:j.subject,content:j.content,active:j.active,...patch})}
 async function delJob(id){const j=jobs.find(x=>x._id===id);if(!j||!(await ask('Xoá lịch gửi?',`Xoá lịch <b>${esc(j.name)}</b>? Không thể hoàn tác.`,'Xoá',true)))return;
   try{const r=await api('/api/jobs/'+id,'DELETE');if(D1&&D1.id===id)closeLayer(1);toast('Đã xoá');await load()}catch(e){toast(e.message)}}
 
 /* ============ Form dùng chung (Tạo mới + Sửa trong popup) ============ */
 function makeForm(root){
-  const S={name:'',senderName:'',emails:[],days:[1,2,3,4,5],monthDays:[],time:'08:00',subject:'',content:'',active:true,openList:false,openAdd:false,pending:'',focus:'content'};
+  const S={name:'',senderName:'',channel:'email',phones:[],newPhone:'',emails:[],days:[1,2,3,4,5],monthDays:[],time:'08:00',subject:'',content:'',active:true,openList:false,openAdd:false,pending:'',focus:'content'};
   const f={S};
   function html(){
-    const md=S.monthDays;
+    const md=S.monthDays,hasE=S.channel!=='sms',hasS=S.channel!=='email';
+    const zOk=status.zaloToken&&status.zaloChat;
     return `<section class="fcard"><h3>1. Thông tin lịch gửi</h3>
     <div class="fsec"><div class="fl"><span>Tên lịch gửi</span><span class="tag">Nên đặt dễ nhớ</span></div>
       <input class="ul" data-f="name" placeholder="Ví dụ: Nhắc báo cáo doanh thu hằng ngày" value="${esc(S.name)}" aria-label="Tên lịch gửi"></div>
-    <div class="fsec"><div class="fl"><span>Email nhận</span></div>
+    <div class="fsec"><div class="fl"><span>Kênh gửi</span></div>
+      <div class="seg" role="group" aria-label="Kênh gửi">${CHANS.map(([k,l])=>`<button type="button" data-fa="chan" data-k="${k}" aria-pressed="${S.channel===k}">${l}</button>`).join('')}</div>
+      ${hasS?'<div class="hint">SMS miễn phí: đến giờ, Zalo bot nhắn bạn kèm link. Bấm link trên điện thoại để mở Tin nhắn (số và nội dung điền sẵn) rồi bấm Gửi.</div>':''}</div>
+    ${hasE?`<div class="fsec"><div class="fl"><span>Email nhận</span></div>
       <div class="ewrap"><div class="erow"><button type="button" class="obtn" data-fa="add">Thêm email</button>
         <button type="button" class="obtn grow" data-fa="list" aria-expanded="${S.openList}"><span>Danh sách nhận (${S.emails.length} email)</span><span style="display:inline-flex;transition:transform .2s;${S.openList?'transform:rotate(180deg)':''}">${ic('chevD',18)}</span></button></div>
       ${S.openList?`<div class="pop" role="dialog" aria-label="Email đã chọn"><h5>Đã chọn (${S.emails.length} email):</h5>${S.emails.length?`<ul>${S.emails.map((m,i)=>`<li><span>${esc(m)}</span><button type="button" data-fa="rm" data-i="${i}" aria-label="Bỏ ${esc(m)}">${ic('x',16,2.2)}</button></li>`).join('')}</ul>`:'<p class="empty" style="margin:0">Chưa chọn email nào.</p>'}</div>`:''}</div>
-      <div class="hint">Bấm "Thêm email" để nhập mới hoặc chọn nhanh từ danh sách email</div></div>
-    <div class="fsec"><div class="fl"><span>Tên người gửi</span><span class="tag">Không bắt buộc</span></div>
+      <div class="hint">Bấm "Thêm email" để nhập mới hoặc chọn nhanh từ danh sách email</div></div>`:''}
+    ${hasS?`<div class="fsec"><div class="fl"><span>Số điện thoại nhận SMS</span><span class="tag">${S.phones.length} số</span></div>
+      <div class="phrow"><input class="ul" data-f="newPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="0901234567, +84 902 345 678" value="${esc(S.newPhone)}" aria-label="Số điện thoại mới"><button type="button" class="btn p" data-fa="addPhone">Thêm</button></div>
+      ${S.phones.length?`<div class="mails">${S.phones.map((m,i)=>`<span>${esc(m)}<button type="button" data-fa="rmPhone" data-i="${i}" aria-label="Bỏ ${esc(m)}">${ic('x',14,2.4)}</button></span>`).join('')}</div>`:'<p class="empty" style="margin:8px 0 0">Chưa có số nào.</p>'}
+      <div class="hint">Nhập nhiều số cách nhau bằng dấu phẩy. Dùng gói cước SIM trên điện thoại của bạn, không mất phí dịch vụ.</div>
+      ${zOk?'':'<div class="warn">Chưa cấu hình Zalo (ZALO_BOT_TOKEN, ZALO_CHAT_ID) nên chưa nhận được tin nhắc SMS.</div>'}
+      ${status.publicUrl===false?'<div class="warn">Chưa có địa chỉ web của app (PUBLIC_URL) nên chưa tạo được link SMS.</div>':''}</div>`:''}
+    ${hasE?`<div class="fsec"><div class="fl"><span>Tên người gửi</span><span class="tag">Không bắt buộc</span></div>
       <input class="ul" data-f="senderName" maxlength="60" placeholder="Để trống = dùng tên mặc định" value="${esc(S.senderName)}" aria-label="Tên người gửi">
-      <div class="hint">Tên hiện ở ô "From" trong hộp thư người nhận. Địa chỉ email gửi vẫn là địa chỉ đã cài trên server.</div></div></section>
+      <div class="hint">Tên hiện ở ô "From" trong hộp thư người nhận. Địa chỉ email gửi vẫn là địa chỉ đã cài trên server.</div></div>`:''}</section>
     <section class="fcard"><h3>2. Thời gian gửi</h3>
     <div class="tbox"><div class="tr2"><div class="dp" role="group" aria-label="Gửi vào các thứ">${ORDER.map(d=>`<button type="button" data-fa="day" data-d="${d}" aria-pressed="${S.days.includes(d)}">${D[d]}</button>`).join('')}</div>
         <label class="tpill"><span class="sr">Giờ gửi</span><input type="time" data-f="time" value="${esc(S.time)}">${ic('clock',18)}</label></div>
       ${md.length?`<div class="mnote"><span>Gửi ngày <b>${md.join(', ')}</b> hằng tháng</span><button type="button" data-fa="clearMonth">Bỏ chọn</button></div>`:''}
       <button type="button" class="adv" data-fa="adv"><span>Nâng cao (Chọn theo ngày trong tháng)</span></button></div></section>
-    <section class="fcard"><h3>3. Nội dung email</h3><p class="cs">Tiêu đề, nội dung, ${PINS.length} ghim biến nhanh</p>
-      <div class="fl">Tiêu đề email</div>
-      <input class="ul" data-f="subject" placeholder="Báo cáo ngày {Ngày gửi}" value="${esc(S.subject)}" aria-label="Tiêu đề email">
-      <div class="fl" style="margin-top:14px">Nội dung email</div>
-      <textarea class="ul" data-f="content" rows="3" placeholder="Xin chào đội ngũ, đây là báo cáo ngày..." aria-label="Nội dung email">${esc(S.content)}</textarea>
+    <section class="fcard"><h3>3. Nội dung ${hasE&&hasS?'email và SMS':hasS?'SMS':'email'}</h3><p class="cs">${hasE?'Tiêu đề, nội dung':'Nội dung'}, ${PINS.length} ghim biến nhanh</p>
+      ${hasE?`<div class="fl">Tiêu đề email</div>
+      <input class="ul" data-f="subject" placeholder="Báo cáo ngày {Ngày gửi}" value="${esc(S.subject)}" aria-label="Tiêu đề email">`:''}
+      <div class="fl" style="margin-top:${hasE?14:0}px">Nội dung ${hasE&&hasS?'(dùng chung email và SMS)':hasS?'SMS':'email'}</div>
+      <textarea class="ul" data-f="content" rows="3" placeholder="Xin chào đội ngũ, đây là báo cáo ngày..." aria-label="Nội dung">${esc(S.content)}</textarea>
+      ${hasS?'<div class="hint">SMS tiếng Việt có dấu: khoảng 70 ký tự là 1 tin, dài hơn sẽ tách thành nhiều tin (tối đa 1000 ký tự).</div>':''}
       <div class="pinbar"><span style="flex:none">Chèn tự động:</span><div class="insch">${PINS.length?PINS.map(v=>`<button type="button" data-fa="ins" data-t="{${v}}">{${v}}</button>`).join(''):'<em>Chưa ghim biến nào</em>'}</div><button type="button" class="gearb" data-fa="pins" aria-label="Sửa ghim biến nhanh">${ic('gear',18)}</button></div></section>
     <section class="fcard"><h3>4. Tùy chọn</h3>
     <div class="togrow"><b>Đang bật lịch</b><small>Hệ thống sẽ chạy đúng lịch</small><button type="button" class="tg" role="switch" aria-checked="${S.active}" data-fa="active" aria-label="Đang bật lịch"></button></div></section>`}
   function render(focusSel){root.innerHTML=html();if(focusSel){const el=root.querySelector(focusSel);if(el)el.focus()}}
+  function addPhones(raw){const r=parsePhonesC(raw);if(r.bad.length){toast('Số điện thoại không hợp lệ: '+r.bad[0]);return false}
+    r.phones.forEach(x=>{if(!S.phones.includes(x))S.phones.push(x)});return true}
   function addEmails(raw){const parts=raw.split(/[,;\s]+/).filter(Boolean);const bad=parts.find(e=>!EMAIL.test(e));
     if(bad){toast('Email không hợp lệ: '+bad);return false}
     parts.forEach(e=>{if(!S.emails.some(x=>x.toLowerCase()===e.toLowerCase()))S.emails.push(e)});return true}
   root.addEventListener('input',e=>{const k=e.target.dataset.f;if(!k)return;S[k==='newEmail'?'pending':k]=e.target.value});
   root.addEventListener('focusin',e=>{const k=e.target.dataset.f;if(k==='subject'||k==='content')S.focus=k});
   root.addEventListener('mousedown',e=>{if(e.target.closest('[data-fa=ins]'))e.preventDefault()});
-  root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.f==='newEmail'){e.preventDefault();root.querySelector('[data-fa=addok]').click()}});
+  root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.f==='newEmail'){e.preventDefault();root.querySelector('[data-fa=addok]').click()}
+    else if(e.key==='Enter'&&e.target.dataset.f==='newPhone'){e.preventDefault();root.querySelector('[data-fa=addPhone]').click()}});
   root.addEventListener('click',e=>{const b=e.target.closest('[data-fa]');if(!b||!root.contains(b))return;const a=b.dataset.fa;
     if(a==='day'){const d=+b.dataset.d;if(S.monthDays.length){S.monthDays=[];S.days=[]}S.days=S.days.includes(d)?S.days.filter(x=>x!==d):S.days.concat(d);render()}
+    else if(a==='chan'){S.channel=b.dataset.k;if(S.channel==='sms'&&S.focus==='subject')S.focus='content';render()}
+    else if(a==='addPhone'){if(addPhones(S.newPhone)){S.newPhone='';render('[data-f=newPhone]')}}
+    else if(a==='rmPhone'){S.phones.splice(+b.dataset.i,1);render()}
     else if(a==='list'){S.openList=!S.openList;render()}
     else if(a==='add'){S.openList=false;render();openAddEmail(f)}
     else if(a==='pins')openPins();
     else if(a==='rm'){S.emails.splice(+b.dataset.i,1);render()}
-    else if(a==='ins'){const el=root.querySelector(`[data-f=${S.focus}]`),s=el.selectionStart??el.value.length,en=el.selectionEnd??s;
-      el.setRangeText(b.dataset.t,s,en,'end');S[S.focus]=el.value;el.focus()}
+    else if(a==='ins'){const el=root.querySelector(`[data-f=${S.focus}]`)||root.querySelector('[data-f=content]'),s=el.selectionStart??el.value.length,en=el.selectionEnd??s;
+      el.setRangeText(b.dataset.t,s,en,'end');S[el.dataset.f]=el.value;el.focus()}
     else if(a==='active'){S.active=!S.active;render()}
     else if(a==='clearMonth'){S.monthDays=[];S.days=[1,2,3,4,5];render()}
     else if(a==='adv')openAdvanced(f)});
   document.addEventListener('click',function out(e){if(!root.isConnected){document.removeEventListener('click',out);return}
     if(S.openList&&document.contains(e.target)&&!e.target.closest('.ewrap')){S.openList=false;render()}});
   f.render=render;
-  f.load=o=>{Object.assign(S,{name:'',senderName:'',emails:[],days:[1,2,3,4,5],monthDays:[],time:'08:00',subject:'',content:'',active:true,openList:false,openAdd:false,pending:'',focus:'content'},o);render()};
+  f.load=o=>{Object.assign(S,{name:'',senderName:'',channel:'email',phones:[],newPhone:'',emails:[],days:[1,2,3,4,5],monthDays:[],time:'08:00',subject:'',content:'',active:true,openList:false,openAdd:false,pending:'',focus:'content'},o);render()};
   f.get=()=>{if(S.pending.trim()){if(!addEmails(S.pending))throw new Error('Email không hợp lệ');S.pending=''}
-    return{name:S.name,senderName:S.senderName,recipients:S.emails.slice(),days:S.days.slice(),monthDays:S.monthDays.slice(),time:S.time,subject:S.subject,content:S.content,active:S.active}};
+    if(S.channel!=='email'&&S.newPhone.trim()){if(!addPhones(S.newPhone))throw new Error('Số điện thoại không hợp lệ');S.newPhone=''}
+    return{name:S.name,senderName:S.senderName,channel:S.channel,recipients:S.emails.slice(),phones:S.phones.slice(),days:S.days.slice(),monthDays:S.monthDays.slice(),time:S.time,subject:S.subject,content:S.content,active:S.active}};
   return f}
 const createForm=makeForm($('formCreate'));createForm.load({});
 
 /* ============ Xem trước email ============ */
 async function showPreview(data){
-  try{const p=await api('/api/preview','POST',{subject:data.subject,content:data.content});
+  try{const p=await api('/api/preview','POST',{subject:data.subject||'',content:data.content});
+    const ch=data.channel||'email',hasE=ch!=='sms',hasS=ch!=='email',ph=data.phones||[];
     const to=data.recipients&&data.recipients.length?esc(data.recipients[0])+(data.recipients.length>1?` (+${data.recipients.length-1})`:''):'—';
-    sheet(2,{label:'Xem trước email',head:'<div class="grow"><h2>Xem trước email</h2><p>Như sẽ gửi hôm nay</p></div>',
-      body:`<div class="kv"><div class="k">Đến</div><div class="v">${to}</div></div><div class="kv"><div class="k">Tiêu đề</div><div class="v" id="pvS" style="font-weight:700"></div></div><div class="sbox"><div class="v" id="pvC"></div></div><p class="hint">Ngày giờ trong nội dung đã được thay bằng hôm nay.</p>`,
-      foot:'<button type="button" class="btn p" data-act="closeTop">Đóng</button>'});
-    $('pvS').textContent=p.subject;$('pvC').textContent=p.content}catch(e){toast(e.message)}}
+    const pto=ph.length?ph.slice(0,3).map(esc).join(', ')+(ph.length>3?` (+${ph.length-3})`:''):'—';
+    const ttl=hasS?'Xem trước':'Xem trước email';
+    sheet(2,{label:ttl,head:`<div class="grow"><h2>${ttl}</h2><p>Như sẽ gửi hôm nay</p></div>`,
+      body:`${hasE?`<div class="kv"><div class="k">Email đến</div><div class="v">${to}</div></div><div class="kv"><div class="k">Tiêu đề</div><div class="v" id="pvS" style="font-weight:700"></div></div>`:''}${hasS?`<div class="kv"><div class="k">SMS đến</div><div class="v">${pto}</div></div>`:''}<div class="sbox"><div class="v" id="pvC"></div></div><p class="hint">Ngày giờ trong nội dung đã được thay bằng hôm nay.${hasS?' Bấm "Mở thử SMS" trên điện thoại để xem tin nhắn điền sẵn trong ứng dụng Tin nhắn.':''}</p>`,
+      foot:`${hasS?'<a class="btn" id="pvSms" target="_blank" rel="noopener">Mở thử SMS</a>':''}<button type="button" class="btn p" data-act="closeTop">Đóng</button>`});
+    if(hasE)$('pvS').textContent=p.subject;$('pvC').textContent=p.content;
+    if(hasS)$('pvSms').href=smsUrl(ph,p.content)}catch(e){toast(e.message)}}
 
 /* ============ Lịch nâng cao (chọn ngày trong tháng) ============ */
 function openAdvanced(form){const n=vnNow();CAL={form,y:n.y,m:n.m-1,sel:new Set(form.S.monthDays),time:form.S.time};renderCal()}
@@ -734,25 +772,27 @@ function renderCal(){
 function openDetail(id,edit=false){const j=jobs.find(x=>x._id===id);if(!j)return;D1={id,mode:edit?'edit':'view'};renderDetail()}
 function renderDetail(){
   const j=jobs.find(x=>x._id===D1.id);if(!j)return closeLayer(1);
-  const foot=`<button type="button" class="btn" data-act="dPreview">Xem trước email</button><button type="button" class="btn p" data-act="dSave">Cập nhật / Lưu chỉnh sửa</button>`;
+  const foot=`<button type="button" class="btn" data-act="dPreview">Xem trước</button><button type="button" class="btn p" data-act="dSave">Cập nhật / Lưu chỉnh sửa</button>`;
   if(D1.mode==='view'){
     const n=vnNow(),created=j.createdAt?`Tạo lúc ${hmOf(j.createdAt)} • ${dmyOf(j.createdAt)}`:'';
-    const zOn=status.zaloToken&&status.zaloChat;
+    const zOn=status.zaloToken&&status.zaloChat,ch=j.channel||'email',hasE=ch!=='sms',hasS=ch!=='email',ph=j.phones||[];
     sheet(1,{label:'Chi tiết lịch gửi',
       head:`<div class="grow" style="display:flex;align-items:center;gap:10px"><h2>Chi tiết lịch gửi</h2><span class="bd ${j.active?'ok':'off'}">${j.active?'● Đang hoạt động':'Tạm tắt'}</span></div><button type="button" class="sm" data-act="dEdit">Sửa</button>`,
       body:`<div class="dcard"><div class="nm">${esc(j.name)}</div><div class="cr">${created}</div>
         <div class="d3"><div><div class="t">${esc(j.time)}</div><small>${esc(rangeText(j))}</small></div>
-          <div><div class="t">${num(j.recipients.length)}</div><small>người nhận</small></div>
-          <div><div class="t">Qua Brevo</div><small>${zOn?'Báo cáo Zalo':'Chưa báo Zalo'}</small></div></div></div>
-        <div class="lab">Email nhận</div><div class="mails">${j.recipients.map(m=>`<span class="ro">${esc(m)}</span>`).join('')}</div>
-        <div class="sbox"><div class="k">Tên người gửi</div><div class="v">${j.senderName?esc(j.senderName):'<em>Mặc định</em>'}</div></div>
+          <div><div class="t">${num((hasE?j.recipients.length:0)+(hasS?ph.length:0))}</div><small>người nhận</small></div>
+          <div><div class="t">${CHL[ch]}</div><small>${zOn?'Báo cáo Zalo':'Chưa báo Zalo'}</small></div></div></div>
+        ${hasE?`<div class="lab">Email nhận</div><div class="mails">${j.recipients.map(m=>`<span class="ro">${esc(m)}</span>`).join('')}</div>`:''}
+        ${hasS?`<div class="lab">Số điện thoại nhận SMS</div><div class="mails">${ph.map(m=>`<span class="ro">${esc(m)}</span>`).join('')}</div>`:''}
+        ${hasE?`<div class="sbox"><div class="k">Tên người gửi</div><div class="v">${j.senderName?esc(j.senderName):'<em>Mặc định</em>'}</div></div>`:''}
         <button type="button" class="btn" style="width:100%;margin-top:14px" data-act="dTest">Gửi thử</button>
-        <div class="sbox"><div class="k">Tiêu đề email</div><div class="v">${esc(j.subject)}</div><hr><div class="k">Nội dung email</div><div class="v">${esc(j.content)}</div>
+        ${hasS?`<a class="btn" style="width:100%;margin-top:10px" target="_blank" rel="noopener" href="/sms-redirect?job=${encodeURIComponent(j._id)}">Mở thử SMS</a>`:''}
+        <div class="sbox">${hasE?`<div class="k">Tiêu đề email</div><div class="v">${esc(j.subject)}</div><hr>`:''}<div class="k">Nội dung ${hasE&&hasS?'(email và SMS)':hasS?'SMS':'email'}</div><div class="v">${esc(j.content)}</div>
           ${usedVars(j).length?`<div class="vch">${usedVars(j).map(v=>`<span>{${v}}</span>`).join('')}</div>`:''}</div>`,foot});
   }else{
     sheet(1,{label:'Chỉnh sửa lịch gửi',head:'<div class="grow"><h2>Chỉnh sửa lịch gửi</h2></div><button type="button" class="sm" data-act="dCancel">Hủy</button>',body:'<div id="dForm"></div>',foot});
     D1.form=makeForm($('dForm'));
-    D1.form.load({name:j.name,senderName:j.senderName||'',emails:j.recipients.slice(),days:j.days.slice(),monthDays:(j.monthDays||[]).slice(),time:j.time,subject:j.subject,content:j.content,active:j.active})}}
+    D1.form.load({name:j.name,senderName:j.senderName||'',channel:j.channel||'email',phones:(j.phones||[]).slice(),emails:j.recipients.slice(),days:j.days.slice(),monthDays:(j.monthDays||[]).slice(),time:j.time,subject:j.subject,content:j.content,active:j.active})}}
 
 /* ============ Lịch sử ============ */
 function renderHistory(){
@@ -778,7 +818,7 @@ function renderHistory(){
     html=rows.map(l=>{const d=ymdOf(l.createdAt);let g='';
       if(d!==last){last=d;g=`<div class="grp">${d===n.ymd?'Hôm nay':d===yest?'Hôm qua':WEEK[new Date(d+'T12:00:00Z').getUTCDay()]} - ${dmyOf(l.createdAt)}</div>`}
       const[c,t]=STAT[l.status]||['',''];const tot=l.sent+l.failed;
-      const sub=l.status==='ok'?`${num(tot)} email • Gửi qua Brevo${l.manual?' • Gửi thử':''}`:`${num(l.failed)}/${num(tot)} email lỗi${l.error?' • '+esc(String(l.error).slice(0,80)):''}`;
+      const sms=l.channel==='sms',sub=l.status==='ok'?`${num(tot)} ${sms?'SĐT • Nhắc SMS qua Zalo':'email • Gửi qua Brevo'}${l.manual?' • Gửi thử':''}`:`${num(l.failed)}/${num(tot)} ${sms?'SĐT':'email'} lỗi${l.error?' • '+esc(String(l.error).slice(0,80)):''}`;
       return `${g}<button type="button" class="hrow" data-act="logOpen" data-i="${logs.indexOf(l)}"><span class="tm">${hmOf(l.createdAt)}</span><div class="mid"><div class="l1"><b>${esc(l.jobName)}</b><span class="bd ${c}">${t}</span></div><small>${sub}</small></div>${ic('chevR',18)}</button>`}).join('')||'<p class="empty">Không có lần gửi nào trong khoảng này.</p>'}
   $('hList').innerHTML=html}
 $('hRange').addEventListener('change',e=>{ui.hRange=e.target.value;renderHistory()});
@@ -787,7 +827,7 @@ function openLog(i){const l=logs[i];if(!l)return;const[c,t]=STAT[l.status]||['',
   sheet(2,{label:'Chi tiết lần gửi',head:`<div class="grow" style="display:flex;align-items:center;gap:10px"><h2>${esc(l.jobName)}</h2><span class="bd ${c}">${t}</span></div>`,
     body:`<div class="kv"><div class="k">Thời gian</div><div class="v">${hmOf(l.createdAt)} • ${dmyOf(l.createdAt)}</div></div>
       <div class="kv"><div class="k">Kết quả</div><div class="v">${num(l.sent)} thành công • ${num(l.failed)} lỗi</div></div>
-      <div class="kv"><div class="k">Loại</div><div class="v">${l.manual?'Gửi thử thủ công':'Gửi theo lịch'} • Lần thử ${l.attempt||1}</div></div>
+      <div class="kv"><div class="k">Loại</div><div class="v">${l.channel==='sms'?'SMS (nhắc qua Zalo)':'Email'} • ${l.manual?'Gửi thử thủ công':'Gửi theo lịch'} • Lần thử ${l.attempt||1}</div></div>
       ${l.error?`<div class="kv"><div class="k">Lỗi</div><div class="v">${esc(l.error)}</div></div>`:''}`,
     foot:'<button type="button" class="btn p" data-act="closeTop">Đóng</button>'})}
 
@@ -831,6 +871,7 @@ function openGuide(){
       <div class="kv"><div class="k">Biến ngày giờ</div><div class="v">Bấm các nút {Ngày gửi} {Thứ} {Giờ}… để chèn. Khi gửi, tự đổi thành ngày giờ thật. {Ngày mai}, {Hôm qua} cho ngày kế bên.</div></div>
       <div class="kv"><div class="k">Ngày trong tháng</div><div class="v">Ở mục Nâng cao, chọn các ngày cụ thể (ví dụ 5, 15, 25) để gửi hằng tháng.</div></div>
       <div class="kv"><div class="k">Vuốt để sửa / xoá</div><div class="v">Ở tab Nội dung, vuốt dòng sang trái để hiện Sửa và Xoá, hoặc bấm vào dòng để xem chi tiết.</div></div>
+      <div class="kv"><div class="k">SMS qua Zalo</div><div class="v">Ở Tạo mới, chọn kênh SMS qua Zalo (hoặc Cả hai) và nhập số điện thoại. Đến giờ, Zalo bot nhắn kèm link: bấm link trên điện thoại để mở Tin nhắn với số và nội dung điền sẵn, rồi bấm Gửi. Dùng gói cước SIM của bạn, không mất phí dịch vụ.</div></div>
       <div class="kv"><div class="k">Gửi lỗi</div><div class="v">Hệ thống tự thử lại những người chưa nhận được, rồi báo kết quả qua Zalo.</div></div>`})}
 
 
@@ -916,15 +957,17 @@ const ACTS={
   cPreview:()=>{try{showPreview(createForm.get())}catch(e){toast(e.message)}},
   cSave:async b=>{try{const d=createForm.get();b.disabled=true;const sv=await api('/api/jobs','POST',d);toast('Đã lưu lịch gửi');createForm.load({});await load();go('content')}catch(e){toast(e.message)}finally{b.disabled=false}},
   askYes:()=>askDone(true),askNo:()=>askDone(false),
-  dTest:()=>{const j=jobs.find(x=>x._id===D1.id);if(!j)return;
-    sheet(2,{label:'Gửi thử',head:'<div class="grow"><h2>Gửi thử</h2><p>Gửi mail thật bằng nội dung của lịch này</p></div>',
-      body:`<div class="fl" style="margin-top:6px">Gửi tới</div><input class="ul" id="tTo" type="email" inputmode="email" placeholder="Để trống = gửi cho cả ${j.recipients.length} người nhận" aria-label="Email nhận thử"><p class="hint">Nhập 1 email của bạn để thử riêng trước khi gửi cho mọi người. Lần thử không tính là lần gửi theo lịch và không tự thử lại.</p><div id="tOut"></div>`,
+  dTest:()=>{const j=jobs.find(x=>x._id===D1.id);if(!j)return;const ch=j.channel||'email',hasE=ch!=='sms',hasS=ch!=='email';
+    sheet(2,{label:'Gửi thử',head:`<div class="grow"><h2>Gửi thử</h2><p>${hasE?'Gửi mail thật bằng nội dung của lịch này':'Zalo bot sẽ nhắn bạn tin nhắc SMS kèm link'}</p></div>`,
+      body:`${hasE?`<div class="fl" style="margin-top:6px">Gửi tới</div><input class="ul" id="tTo" type="email" inputmode="email" placeholder="Để trống = gửi cho cả ${j.recipients.length} người nhận" aria-label="Email nhận thử"><p class="hint">Nhập 1 email của bạn để thử riêng trước khi gửi cho mọi người. Lần thử không tính là lần gửi theo lịch và không tự thử lại.</p>`:''}${hasS?`<p class="hint">${hasE?'Khi để trống ô trên, Zalo bot cũng nhắn':'Zalo bot sẽ nhắn'} bạn tin nhắc SMS kèm link. Mở Zalo trên điện thoại và bấm link để mở Tin nhắn với số và nội dung điền sẵn. Không có tin SMS nào tự gửi đi.</p>`:''}<div id="tOut"></div>`,
       foot:'<button type="button" class="btn" data-act="closeTop">Huỷ</button><button type="button" class="btn p" data-act="tGo">Gửi thử ngay</button>'})},
-  tGo:async b=>{const j=jobs.find(x=>x._id===D1.id),to=$('tTo').value.trim();
+  tGo:async b=>{const j=jobs.find(x=>x._id===D1.id),to=$('tTo')?$('tTo').value.trim():'';
     if(to&&!EMAIL.test(to))return toast('Email không hợp lệ');
     b.disabled=true;b.textContent='Đang gửi…';
     try{const r=await api('/api/jobs/'+j._id+'/run','POST',{to});closeLayer(2);
-      toast(r.status==='ok'?`Đã gửi thử (${r.sent} mail). Kiểm tra hộp thư và tin Zalo`:r.status==='partial'?`Gửi được ${r.sent}, lỗi ${r.failed}: ${r.error||''}`:`Gửi thất bại: ${r.error||'không rõ lỗi'}`);await load()}
+      const smsMsg=r.sms?(r.sms.ok?'Đã gửi nhắc SMS qua Zalo, mở Zalo và bấm link':'Nhắc SMS lỗi: '+(r.sms.error||'không rõ')):'';
+      toast((j.channel||'email')==='sms'?(r.status==='ok'?smsMsg:`Gửi thất bại: ${r.error||'không rõ lỗi'}`)
+        :(r.status==='ok'?`Đã gửi thử (${r.sent} mail). Kiểm tra hộp thư và tin Zalo`:r.status==='partial'&&r.failed?`Gửi được ${r.sent}, lỗi ${r.failed}: ${r.error||''}`:r.status==='fail'?`Gửi thất bại: ${r.error||'không rõ lỗi'}`:'')+(smsMsg?(r.status==='ok'||r.status==='partial'&&!r.failed?' • ':'')+smsMsg:''));await load()}
     catch(e){toast(e.message);b.disabled=false;b.textContent='Gửi thử ngay'}},
   dEdit:()=>{D1.mode='edit';renderDetail()},
   dCancel:()=>{D1.mode='view';renderDetail()},

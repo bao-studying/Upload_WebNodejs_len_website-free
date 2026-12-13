@@ -27,6 +27,28 @@ npm start              # http://localhost:3000
 3. Điền env: `MONGODB_URI`, `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `ZALO_BOT_TOKEN`, `ZALO_CHAT_ID`.
 4. Mỗi commit lên `main` Render tự deploy.
 
+## Gửi SMS miễn phí qua Zalo bot (dùng SIM điện thoại của bạn)
+
+Mỗi lịch có **Kênh gửi**: Email, SMS qua Zalo, hoặc Cả hai. Kênh SMS không tốn phí dịch vụ ngoài vì tin được gửi bằng gói cước SIM của điện thoại bạn.
+
+Luồng chạy:
+1. Đến giờ hẹn, app thay biến ngày giờ thật (`{Ngày gửi}`, `{Thứ}`...) vào nội dung.
+2. Zalo bot nhắn cho bạn: tên lịch, danh sách số nhận, nội dung và một link `/sms-redirect?to=...&body=...` (link là dòng cuối của tin).
+3. Bạn chạm link trên điện thoại. Trang trung gian tự mở ứng dụng Tin nhắn mặc định (iOS dùng `sms:/open?addresses=...&body=...`, Android dùng `sms:số1,số2?body=...`), điền sẵn số và nội dung. Bạn chỉ cần bấm Gửi.
+
+Trên giao diện:
+- **Tạo mới / Sửa**: chọn kênh, nhập danh sách số điện thoại (nhiều số cách nhau bằng dấu phẩy; tự bỏ khoảng trắng, dấu chấm, gạch; `00` đầu đổi thành `+`; tối đa 50 số, nội dung SMS tối đa 1000 ký tự). Lịch chỉ SMS không cần email hay tiêu đề.
+- **Xem trước** và **chi tiết lịch** có nút **Mở thử SMS** để kiểm tra nội dung trên điện thoại.
+- **Gửi thử** với lịch có SMS: Zalo bot nhắn tin nhắc kèm link (không có SMS nào tự gửi đi).
+
+Điều kiện và lưu ý:
+- Cần `ZALO_BOT_TOKEN` và `ZALO_CHAT_ID`, và `PUBLIC_URL` (hoặc `RENDER_EXTERNAL_URL` do Render tự đặt) để tạo link. Thiếu thì lịch sử ghi thất bại kèm lý do.
+- Lịch sử ghi mỗi lần nhắc SMS (đơn vị SĐT). "Thành công" nghĩa là tin nhắc đã tới Zalo, không phải SMS đã gửi đi (app không biết bạn có bấm Gửi hay không).
+- Link chứa số điện thoại và nội dung trong địa chỉ. Nội dung dài thì app lưu tạm và link chỉ mang mã (tự xoá sau 7 ngày). Trang `/sms-redirect` không cần đăng nhập, nên đừng chia sẻ link.
+- Tin nhắc SMS đi tới chủ (`ZALO_CHAT_ID`) và mọi người đã kết nối với bot, giống báo cáo thường.
+- Gửi nhiều người cùng lúc: cách điền nhiều số của ứng dụng Tin nhắn khác nhau tuỳ máy. Một số máy tạo nhóm chat thay vì gửi riêng từng người. Nên bấm "Mở thử SMS" trên máy của bạn trước.
+- Khi mở trang bằng máy tính, trang chỉ hiện nội dung và nút sao chép, không tự mở SMS.
+
 ## Cơ chế gửi bù và thử lại
 - **Server ngủ**: Render free thức dậy mất ~2-3 phút. Ngay khi chạy lại, hệ thống gửi bù mọi lịch đã quá giờ hẹn trong `CATCHUP_MINUTES` (mặc định 120 phút), không gửi trùng.
 - **Gửi lỗi** (Brevo lỗi, mạng chưa sẵn sàng...): chỉ thử lại những người chưa nhận được, mỗi `RETRY_DELAY_MINUTES` phút, tối đa `MAX_RETRIES` lần (mặc định 1 phút x 10 lần, tổng ~10 phút, đủ cho lúc Render thức dậy).
