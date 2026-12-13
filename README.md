@@ -54,3 +54,10 @@ Cách bật:
 3. MongoDB Atlas → Network Access phải cho phép `0.0.0.0/0` (giống khi dùng Render).
 
 Lưu ý: GitHub có thể trễ vài phút ở giờ cao điểm, lịch nằm trong cửa sổ gửi bù (`CATCHUP_MINUTES`, mặc định 120) vẫn được gửi; repo không có hoạt động 60 ngày thì GitHub tự tắt lịch chạy, vào tab Actions bật lại. Chạy cùng server Render không bị gửi trùng.
+
+## Lệnh trong Zalo bot
+Nhắn cho bot (đúng cuộc trò chuyện đã đặt `ZALO_CHAT_ID`):
+- `?` — xem lịch gửi tiếp theo kèm danh sách email nhận.
+- `!` — xem thông tin chung kèm link web. Cần đặt `PUBLIC_URL` (link Render của bạn) trong env Render và secret GitHub.
+
+Bot đọc tin mỗi ~30 giây khi GitHub Actions hoặc server đang chạy nên trả lời có thể chậm đến nửa phút.

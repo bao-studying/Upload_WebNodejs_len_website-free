@@ -31,3 +31,4 @@ jobs:
           ZALO_BOT_TOKEN: ${{ secrets.ZALO_BOT_TOKEN }}
           ZALO_CHAT_ID: ${{ secrets.ZALO_CHAT_ID }}
           TZ_NAME: Asia/Ho_Chi_Minh
+          PUBLIC_URL: ${{ secrets.PUBLIC_URL }}
