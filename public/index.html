@@ -827,7 +827,7 @@ function openGuide(){
 const lc=e=>String(e).toLowerCase();
 const parseEm=raw=>String(raw||'').split(/[,;\s]+/).filter(Boolean);
 function emStaged(){const seen=new Set();return parseEm($('emIn')?.value).filter(e=>EMAIL.test(e)&&!EM.draft.some(x=>lc(x)===lc(e))&&!seen.has(lc(e))&&seen.add(lc(e)))}
-function emStage(){const box=$('emStage');if(!box)return;box.innerHTML=emStaged().map(e=>`<div class="stg"><span class="t">${esc(e)}</span><button type="button" class="emplus" data-act="emPlus" data-e="${esc(e)}" aria-label="Thêm ${esc(e)} vào danh sách">${ic('plus',16,2.8)}Thêm</button></div>`).join('');hydrate(box)}
+function emStage(){const box=$('emStage');if(!box)return;const k=emStaged().join('|');if(box.dataset.k===k)return;box.dataset.k=k;box.innerHTML=emStaged().map(e=>`<div class="stg"><span class="t">${esc(e)}</span><button type="button" class="emplus" data-act="emPlus" data-e="${esc(e)}" aria-label="Thêm ${esc(e)} vào danh sách">${ic('plus',16,2.8)}Thêm</button></div>`).join('');hydrate(box)}
 function emFoot(){$('emOk').textContent=`Xác nhận (${EM.draft.length} email)`}
 function emList(){
   const act=contacts.filter(c=>c.active!==false),known=new Set(contacts.map(c=>lc(c.email)));
@@ -845,7 +845,7 @@ function renderEM(){
       <div class="gnote">Quản lý danh sách email trong Cài đặt<button type="button" class="btn" data-act="emGoto">Đi đến danh sách</button></div>`,
     foot:`<button type="button" class="btn" data-act="closeL2">Hủy</button><button type="button" class="btn p" id="emOk" data-act="emOk">Xác nhận</button>`});
   emList()}
-function emPlus(b){const e=b.dataset.e;if(!EM.draft.some(x=>lc(x)===lc(e)))EM.draft.push(e);
+function emPlus(b){const e=b.dataset.e;if(b.dataset.done)return;b.dataset.done=1;if(!EM.draft.some(x=>lc(x)===lc(e)))EM.draft.push(e);
   const inp=$('emIn');inp.value=parseEm(inp.value).filter(x=>lc(x)!==lc(e)).join(', ');emStage();emList();inp.focus()}
 
 /* ============ Trang quản lý Email ============ */
@@ -935,7 +935,7 @@ const ACTS={
   contacts:()=>openContacts('menu'),
   emTog:b=>{const e=b.dataset.e,i=EM.draft.findIndex(x=>lc(x)===lc(e));if(i>=0)EM.draft.splice(i,1);else EM.draft.push(e);emList()},
   emPlus,
-  emOk:()=>{EM.form.S.emails=EM.draft.slice();EM.form.render();closeLayer(2);toast(`Đã chọn ${EM.draft.length} email`)},
+  emOk:()=>{if(emStaged().length)return toast('Bấm nút + xanh để thêm email vừa nhập vào danh sách');EM.form.S.emails=EM.draft.slice();EM.form.render();closeLayer(2);toast(`Đã chọn ${EM.draft.length} email`)},
   emGoto:()=>openContacts('email'),
   ctBack:()=>{pageBack();if(!LAY[2].hidden&&$('emList'))emList()},
   pgBack:()=>ACTS.ctBack(),
@@ -960,6 +960,8 @@ const ACTS={
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;if(justDragged&&el.closest('#cList'))return;const f=ACTS[el.dataset.act];if(f)f(el,e)});
 
+// giữ ô nhập đang focus khi bấm nút + (tránh bàn phím thu lại làm trượt cú bấm)
+document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-act=emPlus]'))e.preventDefault()});
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='emIn'&&EM)emStage();
   else if(t.id==='ctQ'&&CT){CT.q=t.value;ctListDraw()}});
